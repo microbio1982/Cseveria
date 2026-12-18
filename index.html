@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Toma una foto de tu cuarto y mira cómo se vería remodelado con IA en 3 pasos." />
+  <title>Cómo se Vería</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="csv-body">
+  <div id="csv-app" class="csv-app">
+    <!-- Barra superior compacta -->
+    <header class="csv-header">
+      <div class="csv-brand">
+        <img src="./icon-192.png" alt="Logo Cómo se Vería" class="csv-logo" width="38" height="38" />
+        <div class="csv-brand-text">
+          <h1 class="csv-title">Cómo se Vería</h1>
+        </div>
+      </div>
+
+      <div class="csv-header-actions">
+        <span id="csv-net-pill" class="csv-net-pill csv-net-online" aria-live="polite">
+          <span class="csv-net-dot"></span>
+          <span id="csv-net-label">En línea</span>
+        </span>
+        <button id="csv-open-settings" type="button" class="csv-icon-btn" aria-label="Configurar IA" title="Configurar IA">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- Vista principal de 3 pasos -->
+    <main id="csv-editor-view" class="csv-main">
+      <!-- Paso 1: Tu foto -->
+      <section class="csv-section" aria-labelledby="csv-step1-title">
+        <div class="csv-step-head">
+          <span class="csv-step-badge">1</span>
+          <h2 id="csv-step1-title" class="csv-step-title">Tu foto</h2>
+          <span id="csv-photo-status" class="csv-step-hint">Elige o toma una foto</span>
+        </div>
+
+        <div id="csv-photo-frame" class="csv-photo-frame">
+          <div id="csv-photo-empty" class="csv-photo-empty">
+            <div class="csv-empty-icon" aria-hidden="true">📷</div>
+            <p class="csv-empty-main">Muestra tu cuarto actual</p>
+            <p class="csv-empty-sub">La IA detecta automáticamente techo, paredes y piso sin tocar tus muebles ni ventanas.</p>
+          </div>
+          <img id="csv-photo-preview" class="csv-photo-preview csv-hidden" alt="Foto actual de tu cuarto" />
+          <span id="csv-photo-ready-badge" class="csv-photo-ready-badge csv-hidden">Foto lista ✓</span>
+        </div>
+
+        <div class="csv-photo-buttons">
+          <label class="csv-btn csv-btn-cyan csv-btn-lg csv-file-label">
+            <input id="csv-input-camera" type="file" accept="image/*" capture="environment" class="csv-sr-only" />
+            <span>📷 Tomar foto</span>
+          </label>
+          <label class="csv-btn csv-btn-dark csv-btn-lg csv-file-label">
+            <input id="csv-input-gallery" type="file" accept="image/*" class="csv-sr-only" />
+            <span>🖼️ Elegir de galería</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Paso 2: ¿Qué quieres cambiar? -->
+      <section class="csv-section" aria-labelledby="csv-step2-title">
+        <div class="csv-step-head">
+          <span class="csv-step-badge">2</span>
+          <h2 id="csv-step2-title" class="csv-step-title">¿Qué quieres cambiar?</h2>
+        </div>
+
+        <div class="csv-accordion-list">
+          <!-- 2.1 Techo / Plafón -->
+          <article class="csv-acc-item" data-zone="ceiling">
+            <button type="button" id="csv-toggle-ceiling" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-ceiling">
+              <span class="csv-acc-left">
+                <span class="csv-acc-emoji" aria-hidden="true">💡</span>
+                <span class="csv-acc-texts">
+                  <span class="csv-acc-name">Techo / Plafón</span>
+                  <span id="csv-badge-ceiling" class="csv-acc-status">Sin cambios</span>
+                </span>
+              </span>
+              <span class="csv-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div id="csv-panel-ceiling" class="csv-acc-panel csv-hidden">
+              <div class="csv-panel-top-row">
+                <span class="csv-field-label">Tipo de plafón</span>
+                <button type="button" class="csv-clear-zone" data-clear-zone="ceiling">No cambiar techo</button>
+              </div>
+
+              <div class="csv-card-grid csv-grid-3" role="group" aria-label="Tipo de plafón">
+                <button type="button" class="csv-choice-card" data-ceiling-type="sencillo">
+                  <span class="csv-choice-icon">▭</span>
+                  <span class="csv-choice-label">Sencillo</span>
+                </button>
+                <button type="button" class="csv-choice-card" data-ceiling-type="decorativo_led">
+                  <span class="csv-choice-icon">◈</span>
+                  <span class="csv-choice-label">Decorativo con LED</span>
+                </button>
+                <button type="button" class="csv-choice-card" data-ceiling-type="isla_flotante">
+                  <span class="csv-choice-icon">▣</span>
+                  <span class="csv-choice-label">Isla flotante</span>
+                </button>
+              </div>
+
+              <div class="csv-field-block">
+                <span class="csv-field-label">Color del plafón</span>
+                <div id="csv-ceiling-colors" class="csv-swatch-row"></div>
+              </div>
+
+              <!-- Segundo grupo: solo para Isla flotante o Decorativo con LED -->
+              <div id="csv-ceiling-bg-group" class="csv-field-block csv-hidden">
+                <span class="csv-field-label">Color del techo de fondo <small class="csv-muted">(losa arriba de la isla)</small></span>
+                <div id="csv-ceiling-bg-colors" class="csv-swatch-row"></div>
+              </div>
+
+              <button type="button" class="csv-more-link" data-more-target="csv-ceiling-more" aria-expanded="false">
+                Más opciones ▾
+              </button>
+
+              <div id="csv-ceiling-more" class="csv-more-box csv-hidden">
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Luz LED</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-ceiling-led="calida_3000k">Cálida 3000K</button>
+                    <button type="button" class="csv-chip" data-ceiling-led="neutra_4000k">Neutra 4000K</button>
+                    <button type="button" class="csv-chip" data-ceiling-led="fria_6500k">Fría 6500K</button>
+                    <button type="button" class="csv-chip" data-ceiling-led="rgb">RGB</button>
+                  </div>
+                </div>
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Spots empotrados</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-ceiling-spots="si">Sí</button>
+                    <button type="button" class="csv-chip" data-ceiling-spots="no">No</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2.2 Paredes -->
+          <article class="csv-acc-item" data-zone="walls">
+            <button type="button" id="csv-toggle-walls" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-walls">
+              <span class="csv-acc-left">
+                <span class="csv-acc-emoji" aria-hidden="true">🎨</span>
+                <span class="csv-acc-texts">
+                  <span class="csv-acc-name">Paredes</span>
+                  <span id="csv-badge-walls" class="csv-acc-status">Sin cambios</span>
+                </span>
+              </span>
+              <span class="csv-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div id="csv-panel-walls" class="csv-acc-panel csv-hidden">
+              <div class="csv-panel-top-row">
+                <span class="csv-field-label">Color de paredes</span>
+                <button type="button" class="csv-clear-zone" data-clear-zone="walls">No cambiar paredes</button>
+              </div>
+
+              <div id="csv-wall-colors" class="csv-swatch-row"></div>
+
+              <button type="button" class="csv-more-link" data-more-target="csv-walls-more" aria-expanded="false">
+                Más opciones ▾
+              </button>
+
+              <div id="csv-walls-more" class="csv-more-box csv-hidden">
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Acabado</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-wall-finish="mate">Mate</button>
+                    <button type="button" class="csv-chip" data-wall-finish="satinado">Satinado</button>
+                    <button type="button" class="csv-chip" data-wall-finish="brillante">Brillante</button>
+                  </div>
+                </div>
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Estilo</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-wall-style="solo_pintura">Solo pintura</button>
+                    <button type="button" class="csv-chip" data-wall-style="muro_acento">Muro de acento</button>
+                    <button type="button" class="csv-chip" data-wall-style="lambrin_madera">Lambrín madera</button>
+                    <button type="button" class="csv-chip" data-wall-style="nichos_led">Nichos con LED</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 2.3 Piso -->
+          <article class="csv-acc-item" data-zone="floor">
+            <button type="button" id="csv-toggle-floor" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-floor">
+              <span class="csv-acc-left">
+                <span class="csv-acc-emoji" aria-hidden="true">🧱</span>
+                <span class="csv-acc-texts">
+                  <span class="csv-acc-name">Piso</span>
+                  <span id="csv-badge-floor" class="csv-acc-status">Sin cambios</span>
+                </span>
+              </span>
+              <span class="csv-acc-chevron" aria-hidden="true">▾</span>
+            </button>
+
+            <div id="csv-panel-floor" class="csv-acc-panel csv-hidden">
+              <div class="csv-panel-top-row">
+                <span class="csv-field-label">Material del piso</span>
+                <button type="button" class="csv-clear-zone" data-clear-zone="floor">No cambiar piso</button>
+              </div>
+
+              <div class="csv-card-grid csv-grid-2" role="group" aria-label="Material del piso">
+                <button type="button" class="csv-choice-card" data-floor-material="porcelanato">
+                  <span class="csv-choice-icon">⬜</span>
+                  <span class="csv-choice-label">Porcelanato</span>
+                </button>
+                <button type="button" class="csv-choice-card" data-floor-material="marmol">
+                  <span class="csv-choice-icon">🪨</span>
+                  <span class="csv-choice-label">Mármol</span>
+                </button>
+                <button type="button" class="csv-choice-card" data-floor-material="madera">
+                  <span class="csv-choice-icon">🪵</span>
+                  <span class="csv-choice-label">Madera</span>
+                </button>
+                <button type="button" class="csv-choice-card" data-floor-material="cemento">
+                  <span class="csv-choice-icon">◼️</span>
+                  <span class="csv-choice-label">Cemento</span>
+                </button>
+              </div>
+
+              <div class="csv-tile-upload-row">
+                <label class="csv-btn csv-btn-dark csv-btn-md csv-file-label csv-tile-btn">
+                  <input id="csv-input-tile" type="file" accept="image/*" class="csv-sr-only" />
+                  <span>📷 Subir mi loseta</span>
+                </label>
+                <div id="csv-tile-preview-wrap" class="csv-tile-preview-wrap csv-hidden">
+                  <img id="csv-tile-preview" class="csv-tile-preview" alt="Tu loseta elegida" />
+                  <button id="csv-tile-remove" type="button" class="csv-tile-remove" aria-label="Quitar loseta">✕</button>
+                </div>
+              </div>
+
+              <button type="button" class="csv-more-link" data-more-target="csv-floor-more" aria-expanded="false">
+                Más opciones ▾
+              </button>
+
+              <div id="csv-floor-more" class="csv-more-box csv-hidden">
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Tamaño</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-floor-size="33x33">33×33</button>
+                    <button type="button" class="csv-chip" data-floor-size="45x45">45×45</button>
+                    <button type="button" class="csv-chip" data-floor-size="60x60">60×60</button>
+                    <button type="button" class="csv-chip" data-floor-size="60x120">60×120</button>
+                    <button type="button" class="csv-chip" data-floor-size="20x120_duela">20×120 duela</button>
+                  </div>
+                </div>
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Patrón</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-floor-pattern="recto">Recto</button>
+                    <button type="button" class="csv-chip" data-floor-pattern="trabado">Trabado</button>
+                    <button type="button" class="csv-chip" data-floor-pattern="espiga">Espiga</button>
+                  </div>
+                </div>
+                <div class="csv-field-block">
+                  <span class="csv-field-label">Boquilla</span>
+                  <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-floor-grout="al_tono">Al tono</button>
+                    <button type="button" class="csv-chip" data-floor-grout="blanca">Blanca</button>
+                    <button type="button" class="csv-chip" data-floor-grout="gris_claro">Gris claro</button>
+                    <button type="button" class="csv-chip" data-floor-grout="gris_oscuro">Gris oscuro</button>
+                    <button type="button" class="csv-chip" data-floor-grout="negra">Negra</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Paso 3: Acción fija abajo -->
+    <footer id="csv-bottom-bar" class="csv-bottom-bar">
+      <div class="csv-bottom-inner">
+        <p id="csv-summary-text" class="csv-summary-text">Paso 1: Elige una foto y selecciona qué quieres cambiar.</p>
+        <button id="csv-generate-btn" type="button" class="csv-btn csv-btn-gold csv-btn-xl">
+          ✨ Ver cómo se vería
+        </button>
+      </div>
+    </footer>
+
+    <!-- Pantalla de Resultado (en la misma vista) -->
+    <section id="csv-result-view" class="csv-result-view csv-hidden" aria-labelledby="csv-result-title">
+      <div class="csv-result-header">
+        <h2 id="csv-result-title" class="csv-step-title">Así se vería tu cuarto</h2>
+        <span class="csv-result-tip">Desliza para comparar</span>
+      </div>
+
+      <div id="csv-compare" class="csv-compare" style="--csv-pos: 50%;">
+        <img id="csv-after-img" class="csv-compare-img csv-after-img" alt="Cuarto remodelado con IA" />
+        <img id="csv-before-img" class="csv-compare-img csv-before-img" alt="Cuarto original" />
+        <span class="csv-compare-tag csv-tag-before">Antes</span>
+        <span class="csv-compare-tag csv-tag-after">Después</span>
+        <div class="csv-compare-divider" aria-hidden="true">
+          <div class="csv-compare-knob">⇄</div>
+        </div>
+        <input
+          id="csv-compare-range"
+          class="csv-compare-range"
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label="Comparador Antes y Después"
+        />
+      </div>
+
+      <div class="csv-result-actions">
+        <button id="csv-save-btn" type="button" class="csv-btn csv-btn-gold csv-btn-lg">
+          💾 Guardar foto
+        </button>
+        <button id="csv-edit-again-btn" type="button" class="csv-btn csv-btn-cyan csv-btn-lg">
+          🎨 Cambiar colores / estilos
+        </button>
+        <button id="csv-new-photo-btn" type="button" class="csv-btn csv-btn-dark csv-btn-lg">
+          📷 Otra foto
+        </button>
+      </div>
+
+      <div class="csv-fallback-wrap">
+        <button id="csv-fallback-btn" type="button" class="csv-link-secondary">
+          Copiar prompt + descargar foto
+        </button>
+      </div>
+    </section>
+
+    <!-- Animación de carga amigable -->
+    <div id="csv-loading-overlay" class="csv-overlay csv-hidden" role="status" aria-live="polite">
+      <div class="csv-loader-card">
+        <div class="csv-magic-ring" aria-hidden="true">
+          <img src="./icon-192.png" alt="" class="csv-loader-logo" />
+        </div>
+        <h3 class="csv-loader-title">Generando tu cuarto con IA...</h3>
+        <p class="csv-loader-sub">Respetando tus muebles, puertas y ventanas. Toma unos segundos.</p>
+      </div>
+    </div>
+
+    <!-- Modal de Configuración de IA (⚙️) -->
+    <div id="csv-settings-modal" class="csv-overlay csv-hidden" role="dialog" aria-modal="true" aria-labelledby="csv-settings-title">
+      <div class="csv-modal-card">
+        <div class="csv-modal-head">
+          <h2 id="csv-settings-title" class="csv-modal-title">⚙️ Configurar IA gratuita</h2>
+          <button id="csv-close-settings" type="button" class="csv-icon-btn" aria-label="Cerrar">✕</button>
+        </div>
+
+        <form id="csv-settings-form" class="csv-modal-body">
+          <div class="csv-field-block">
+            <span class="csv-field-label">Proveedor de IA</span>
+            <div class="csv-provider-tabs">
+              <button type="button" class="csv-provider-tab" data-provider-tab="cloudflare">
+                Cloudflare Workers AI <small>(Recomendado gratis)</small>
+              </button>
+              <button type="button" class="csv-provider-tab" data-provider-tab="alternative">
+                OpenAI / Pollinations / Otro
+              </button>
+            </div>
+          </div>
+
+          <div id="csv-cfg-cloudflare" class="csv-provider-panel">
+            <label class="csv-input-group">
+              <span class="csv-field-label">URL de tu Worker gratuito</span>
+              <input
+                id="csv-cf-url"
+                type="url"
+                class="csv-input"
+                placeholder="https://como-se-veria-ai.tu-usuario.workers.dev"
+                autocomplete="off"
+              />
+            </label>
+            <p class="csv-help-text">
+              Envía tu foto comprimida y el diseño al Worker gratuito usando <code>@cf/black-forest-labs/flux-2-klein-9b</code>.
+            </p>
+          </div>
+
+          <div id="csv-cfg-alternative" class="csv-provider-panel csv-hidden">
+            <label class="csv-input-group">
+              <span class="csv-field-label">Formato del endpoint</span>
+              <select id="csv-alt-mode" class="csv-input">
+                <option value="openai_edits">Compatible OpenAI (/v1/images/edits o generations)</option>
+                <option value="pollinations">Pollinations / GET-POST URL</option>
+                <option value="custom_json">Personalizado (POST JSON)</option>
+              </select>
+            </label>
+            <label class="csv-input-group">
+              <span class="csv-field-label">URL del endpoint</span>
+              <input
+                id="csv-alt-url"
+                type="url"
+                class="csv-input"
+                placeholder="https://api.openai.com/v1/images/edits"
+                autocomplete="off"
+              />
+            </label>
+            <label class="csv-input-group">
+              <span class="csv-field-label">API Key (opcional)</span>
+              <input
+                id="csv-alt-key"
+                type="password"
+                class="csv-input"
+                placeholder="sk-..."
+                autocomplete="off"
+              />
+            </label>
+            <label class="csv-input-group">
+              <span class="csv-field-label">Nombre del modelo</span>
+              <input
+                id="csv-alt-model"
+                type="text"
+                class="csv-input"
+                placeholder="gpt-image-1 / flux / ..."
+                autocomplete="off"
+              />
+            </label>
+          </div>
+
+          <div class="csv-modal-foot">
+            <button type="submit" class="csv-btn csv-btn-gold csv-btn-lg csv-full-btn">
+              Guardar configuración
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal de aviso amigable (cuota 429 / sin internet / sin URL) -->
+    <div id="csv-notice-modal" class="csv-overlay csv-hidden" role="alertdialog" aria-modal="true" aria-labelledby="csv-notice-title">
+      <div class="csv-modal-card csv-notice-card">
+        <div class="csv-modal-head">
+          <h2 id="csv-notice-title" class="csv-modal-title">Aviso</h2>
+          <button id="csv-close-notice" type="button" class="csv-icon-btn" aria-label="Cerrar">✕</button>
+        </div>
+        <div class="csv-modal-body">
+          <p id="csv-notice-message" class="csv-notice-message"></p>
+          <div class="csv-notice-actions">
+            <button id="csv-notice-fallback-btn" type="button" class="csv-btn csv-btn-cyan csv-btn-lg csv-full-btn">
+              📋 Copiar prompt + descargar foto
+            </button>
+            <button id="csv-notice-settings-btn" type="button" class="csv-btn csv-btn-dark csv-btn-md csv-full-btn">
+              ⚙️ Abrir configuración de IA
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast de confirmación -->
+    <div id="csv-toast" class="csv-toast csv-hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./como-se-veria.js"></script>
+</body>
+</html>
