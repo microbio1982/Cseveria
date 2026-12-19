@@ -137,9 +137,10 @@
   // --- Estado global de la app ---
   const state = {
     photoDataUrl: null,
+    photoAiDataUrl: null,
     photoBase64: null,
-    photoWidth: 496,
-    photoHeight: 496,
+    photoWidth: 1024,
+    photoHeight: 768,
     tileDataUrl: null,
     tileBase64: null,
     resultDataUrl: null,
@@ -204,9 +205,20 @@
 
   function loadSettings() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('csv_settings_v1');
-      if (raw) Object.assign(state.settings, JSON.parse(raw));
+      const raw =
+        localStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem('csv_settings_v1') ||
+        localStorage.getItem('csv_ai_config_v1');
+
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        Object.assign(state.settings, parsed);
+        if (!state.settings.cfUrl && parsed.cloudflareUrl) {
+          state.settings.cfUrl = parsed.cloudflareUrl;
+        }
+      }
     } catch (_) {}
+
     $('#csv-cf-url').value = state.settings.cfUrl || '';
     $('#csv-alt-mode').value = state.settings.altMode || 'openai_edits';
     $('#csv-alt-url').value = state.settings.altUrl || '';
@@ -238,6 +250,34 @@
     pill.classList.toggle('csv-net-online', online);
     pill.classList.toggle('csv-net-offline', !online);
     label.textContent = online ? 'En línea' : 'Sin conexión';
+  }
+
+  function normalizeUrl(url) {
+    const clean = String(url || '').trim();
+    if (!clean) return '';
+    if (/^https?:\/\//i.test(clean)) return clean;
+    return `https://${clean}`;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(parts[1]);
+    const arr = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      arr[i] = binary.charCodeAt(i);
+    }
+    return new Blob([arr], { type: mime });
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('No se pudo leer la imagen generada.'));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
+    });
   }
 
   // --- Renderizado de paletas de color con pestañas ---
@@ -456,7 +496,7 @@
     fItem.classList.toggle('csv-zone-active', state.floor.active);
     $('#csv-badge-floor').textContent = state.floor.active
       ? [
-          state.floor.catalogItem ? state.floor.catalogItem.name : state.floor.material,
+          state.tileDataUrl ? 'Tu loseta' : (state.floor.catalogItem ? state.floor.catalogItem.name : state.floor.material),
           state.floor.grout === 'sin_boquilla' ? 'Rectificado' : null
         ].filter(Boolean).join(' · ') || 'Personalizado'
       : 'Sin cambios';
@@ -474,24 +514,56 @@
     $('#csv-summary-text').textContent = summary;
   }
 
-  // --- Manejo de foto y compresión ligera (múltiplo de 8, máx 496px para FLUX.2 Klein 9B) ---
-  function compressImage(file, maxSide = 496) {
+  // --- Dimensiones de salida (512..1024 múltiple de 16) + entrada <= 496px para FLUX.2 Klein 9B ---
+  function computeOutputDimensions(natW, natH) {
+    const ratio = natW / (natH || 1);
+    let outW = 1024;
+    let outH = 768;
+    if (ratio >= 1) {
+      outW = 1024;
+      outH = Math.round((1024 / ratio) / 16) * 16;
+    } else {
+      outH = 1024;
+      outW = Math.round((1024 * ratio) / 16) * 16;
+    }
+    return {
+      width: Math.max(512, Math.min(1024, outW)),
+      height: Math.max(512, Math.min(1024, outH))
+    };
+  }
+
+  function compressImage(file, maxAiSide = 496, maxDisplaySide = 1280) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const w = Math.max(64, Math.floor((img.width * scale) / 8) * 8);
-          const h = Math.max(64, Math.floor((img.height * scale) / 8) * 8);
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
-          const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
-          resolve({ dataUrl, base64, width: w, height: h });
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+
+          // Vista previa nítida para pantalla y comparador Antes / Después
+          const dispScale = Math.min(1, maxDisplaySide / Math.max(natW, natH));
+          const dispW = Math.max(1, Math.round(natW * dispScale));
+          const dispH = Math.max(1, Math.round(natH * dispScale));
+          const dispCanvas = document.createElement('canvas');
+          dispCanvas.width = dispW;
+          dispCanvas.height = dispH;
+          dispCanvas.getContext('2d').drawImage(img, 0, 0, dispW, dispH);
+          const dataUrl = dispCanvas.toDataURL('image/jpeg', 0.9);
+
+          // Imagen optimizada <= 496px (requisito <512x512 de FLUX.2 Klein 9B)
+          const aiScale = Math.min(1, maxAiSide / Math.max(natW, natH));
+          const aiW = Math.max(64, Math.floor((natW * aiScale) / 8) * 8);
+          const aiH = Math.max(64, Math.floor((natH * aiScale) / 8) * 8);
+          const aiCanvas = document.createElement('canvas');
+          aiCanvas.width = aiW;
+          aiCanvas.height = aiH;
+          aiCanvas.getContext('2d').drawImage(img, 0, 0, aiW, aiH);
+          const aiDataUrl = aiCanvas.toDataURL('image/jpeg', 0.86);
+          const base64 = aiDataUrl.includes(',') ? aiDataUrl.split(',')[1] : aiDataUrl;
+
+          const out = computeOutputDimensions(natW, natH);
+          resolve({ dataUrl, aiDataUrl, base64, width: out.width, height: out.height });
         };
         img.onerror = reject;
         img.src = reader.result;
@@ -504,9 +576,10 @@
   function setPhoto(photo) {
     const has = Boolean(photo && photo.dataUrl);
     state.photoDataUrl = has ? photo.dataUrl : null;
+    state.photoAiDataUrl = has ? photo.aiDataUrl : null;
     state.photoBase64 = has ? photo.base64 : null;
-    state.photoWidth = has ? photo.width : 496;
-    state.photoHeight = has ? photo.height : 496;
+    state.photoWidth = has ? photo.width : 1024;
+    state.photoHeight = has ? photo.height : 768;
 
     $('#csv-photo-frame').classList.toggle('csv-has-photo', has);
     $('#csv-photo-empty').classList.toggle('csv-hidden', has);
@@ -577,9 +650,11 @@
       const spaceLabel = state.floor.space === 'bano' ? 'bathroom' : state.floor.space === 'cocina' ? 'kitchen' : 'interior room';
       const sizeLabel = state.floor.size.replace('_', ' ');
       const groutItem = CATALOGS.grouts.items.find((g) => g.id === state.floor.grout) || CATALOGS.grouts.items[0];
-      const floorDesc = state.floor.catalogItem
-        ? state.floor.catalogItem.prompt
-        : `${state.floor.material || 'porcelain'} floor tiles`;
+      const floorDesc = state.tileBase64
+        ? 'the exact tile texture, color, and surface pattern shown in image 2'
+        : state.floor.catalogItem
+          ? state.floor.catalogItem.prompt
+          : `${state.floor.material || 'porcelain'} floor tiles`;
       let fDesc = `FLOOR (${spaceLabel}): Replace the flooring with ${floorDesc} (${sizeLabel} cm format, ${state.floor.pattern} layout pattern, ${groutItem.prompt}).`;
       if (state.floor.wallTile !== 'solo_piso') {
         const wtDesc = state.floor.wallTileItem
@@ -595,7 +670,7 @@
     }
 
     return [
-      'Photorealistic interior remodeling edit of the provided room photo.',
+      'Photorealistic interior remodeling edit of the provided room photo (image 1).',
       'Strictly preserve all existing furniture, doors, windows, perspective, camera angle, and room proportions.',
       ...edits,
       'Natural realistic lighting, crisp architectural details, no text, no watermarks, no logos.'
@@ -628,19 +703,68 @@
 
   async function copyPromptAndDownload() {
     const prompt = buildPrompt();
+    let copied = false;
     try {
-      await navigator.clipboard.writeText(prompt);
-      toast('Prompt copiado al portapapeles.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(prompt);
+        copied = true;
+      }
     } catch (_) {
-      toast('Prompt listo (no se pudo copiar automáticamente).');
+      copied = false;
     }
+
+    if (!copied) {
+      const ta = document.createElement('textarea');
+      ta.value = prompt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        copied = document.execCommand('copy');
+      } catch (_) {
+        copied = false;
+      }
+      document.body.removeChild(ta);
+    }
+
+    toast(copied ? 'Prompt copiado al portapapeles.' : 'Prompt listo para usar.');
+
     const url = state.resultDataUrl || state.photoDataUrl;
     if (url) {
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'como-se-veria.jpg';
+      a.download = state.resultDataUrl ? 'como-se-veria.png' : 'cuarto-original.jpg';
+      document.body.appendChild(a);
       a.click();
+      document.body.removeChild(a);
     }
+  }
+
+  async function extractErrorDetail(response) {
+    let rawText = '';
+    try {
+      rawText = await response.text();
+    } catch (_) {
+      return '';
+    }
+    if (!rawText) return '';
+
+    try {
+      const errData = JSON.parse(rawText);
+      if (typeof errData.error === 'string' && errData.error) return errData.error;
+      if (errData.error && typeof errData.error.message === 'string') return errData.error.message;
+      if (typeof errData.message === 'string' && errData.message) return errData.message;
+      if (typeof errData.detail === 'string' && errData.detail) return errData.detail;
+      if (Array.isArray(errData.errors) && errData.errors[0] && errData.errors[0].message) {
+        return errData.errors[0].message;
+      }
+    } catch (_) {
+      // No es JSON: devuelve texto limpio truncado (sin etiquetas HTML enormes)
+      const stripped = rawText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      if (stripped) return stripped.slice(0, 180);
+    }
+    return '';
   }
 
   // --- Llamada a Cloudflare Worker AI / Proveedor alternativo ---
@@ -660,13 +784,16 @@
 
     const prompt = buildPrompt();
     const negativePrompt = 'blurry, low quality, distorted furniture, moved doors, moved windows, text, watermark, logo, cartoon';
-    const { provider, cfUrl, altUrl, altKey, altModel } = state.settings;
+    const { provider, cfUrl, altMode, altUrl, altKey, altModel } = state.settings;
 
-    if (provider === 'cloudflare' && !cfUrl) {
+    const cleanCfUrl = normalizeUrl(cfUrl).replace(/\/$/, '');
+    const cleanAltUrl = normalizeUrl(altUrl);
+
+    if (provider === 'cloudflare' && !cleanCfUrl) {
       showNotice('Configura la URL de tu Worker de Cloudflare en el icono de engranaje (⚙️) para generar la imagen.');
       return;
     }
-    if (provider === 'alternative' && !altUrl) {
+    if (provider === 'alternative' && !cleanAltUrl) {
       showNotice('Configura la URL del endpoint alternativo en el icono de engranaje (⚙️).');
       return;
     }
@@ -674,6 +801,7 @@
     $('#csv-loading-overlay').classList.remove('csv-hidden');
     try {
       let response;
+
       if (provider === 'cloudflare') {
         const payload = {
           imageBase64: state.photoBase64,
@@ -685,30 +813,73 @@
         if (state.floor.active && state.tileBase64) {
           payload.tileBase64 = state.tileBase64;
         }
-        response = await fetch(cfUrl.replace(/\/$/, ''), {
+        response = await fetch(cleanCfUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+      } else if (altMode === 'pollinations') {
+        const headers = {};
+        if (altKey) headers.Authorization = `Bearer ${altKey}`;
+        const base = cleanAltUrl.replace(/\/+$/, '');
+        const encodedPrompt = encodeURIComponent(prompt);
+        const modelParam = altModel ? `&model=${encodeURIComponent(altModel)}` : '';
+        const targetUrl = `${base}/${encodedPrompt}?width=${state.photoWidth}&height=${state.photoHeight}&nologo=true${modelParam}`;
+        response = await fetch(targetUrl, { method: 'GET', headers });
+      } else if (altMode === 'openai_edits') {
+        const headers = {};
+        if (altKey) headers.Authorization = `Bearer ${altKey}`;
+
+        if (/\/images\/generations/i.test(cleanAltUrl)) {
+          headers['Content-Type'] = 'application/json';
+          response = await fetch(cleanAltUrl, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model: altModel || 'gpt-image-1',
+              prompt,
+              size: `${state.photoWidth}x${state.photoHeight}`
+            })
+          });
+        } else {
+          const form = new FormData();
+          form.append('model', altModel || 'gpt-image-1');
+          form.append('prompt', prompt);
+          form.append('image', dataUrlToBlob(state.photoAiDataUrl || state.photoDataUrl), 'room.jpg');
+          if (state.floor.active && state.tileDataUrl) {
+            form.append('image[]', dataUrlToBlob(state.tileDataUrl), 'tile.jpg');
+          }
+          response = await fetch(cleanAltUrl, {
+            method: 'POST',
+            headers,
+            body: form
+          });
+        }
       } else {
+        // custom_json
         const headers = { 'Content-Type': 'application/json' };
         if (altKey) headers.Authorization = `Bearer ${altKey}`;
-        response = await fetch(altUrl, {
+        response = await fetch(cleanAltUrl, {
           method: 'POST',
           headers,
-          body: JSON.stringify({ prompt, image: state.photoDataUrl, model: altModel || undefined })
+          body: JSON.stringify({
+            model: altModel || undefined,
+            imageBase64: state.photoBase64,
+            image: state.photoAiDataUrl || state.photoDataUrl,
+            tileBase64: state.floor.active && state.tileBase64 ? state.tileBase64 : undefined,
+            prompt,
+            negative_prompt: negativePrompt,
+            width: state.photoWidth,
+            height: state.photoHeight
+          })
         });
       }
 
       if (response.status === 429) {
-        throw new Error('Se alcanzó el límite diario gratuito de imágenes. Intenta mañana o copia el prompt.');
+        throw new Error('Se alcanzó el límite diario gratuito de imágenes (429). Intenta mañana o copia el prompt.');
       }
       if (!response.ok) {
-        let detail = '';
-        try {
-          const errData = await response.json();
-          detail = errData.error || errData.message || '';
-        } catch (_) {}
+        const detail = await extractErrorDetail(response);
         throw new Error(`No se pudo generar la imagen (error ${response.status})${detail ? `: ${detail}` : '.'}`);
       }
 
@@ -716,18 +887,20 @@
       let outUrl = '';
       if (contentType.includes('image/')) {
         const blob = await response.blob();
-        outUrl = URL.createObjectURL(blob);
+        outUrl = await blobToDataUrl(blob);
       } else {
         const data = await response.json();
-        const rawImg = data.imageBase64
-          || data.image
-          || data.result
-          || (data.data && data.data[0] && (data.data[0].url || data.data[0].b64_json))
-          || '';
+        const rawImg =
+          data.imageBase64 ||
+          data.image ||
+          data.result ||
+          (data.data && data.data[0] && (data.data[0].url || data.data[0].b64_json)) ||
+          '';
         if (rawImg) {
-          outUrl = (rawImg.startsWith('http') || rawImg.startsWith('data:') || rawImg.startsWith('blob:'))
-            ? rawImg
-            : `data:image/png;base64,${rawImg}`;
+          outUrl =
+            rawImg.startsWith('http') || rawImg.startsWith('data:') || rawImg.startsWith('blob:')
+              ? rawImg
+              : `data:${data.mimeType || 'image/png'};base64,${rawImg}`;
         }
       }
 
@@ -738,6 +911,35 @@
     } finally {
       $('#csv-loading-overlay').classList.add('csv-hidden');
     }
+  }
+
+  function downloadResultAsPng() {
+    if (!state.resultDataUrl) return;
+    const trigger = (url) => {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `como-se-veria-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('Foto guardada en PNG.');
+    };
+
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        c.getContext('2d').drawImage(img, 0, 0);
+        trigger(c.toDataURL('image/png'));
+      } catch (_) {
+        trigger(state.resultDataUrl);
+      }
+    };
+    img.onerror = () => trigger(state.resultDataUrl);
+    img.src = state.resultDataUrl;
   }
 
   // --- Eventos ---
@@ -760,7 +962,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       try {
-        const compressed = await compressImage(file, 496);
+        const compressed = await compressImage(file, 496, 1280);
         setPhoto(compressed);
         toast('Foto lista.');
       } catch (_) {
@@ -778,19 +980,24 @@
     $('#csv-input-tile').addEventListener('change', async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const compressed = await compressImage(file, 320);
-      state.tileDataUrl = compressed.dataUrl;
-      state.tileBase64 = compressed.base64;
-      state.floor.active = true;
-      $('#csv-tile-preview').src = compressed.dataUrl;
-      $('#csv-tile-preview-wrap').classList.remove('csv-hidden');
-      syncUI();
+      try {
+        const compressed = await compressImage(file, 320, 512);
+        state.tileDataUrl = compressed.dataUrl;
+        state.tileBase64 = compressed.base64;
+        state.floor.active = true;
+        $('#csv-tile-preview').src = compressed.dataUrl;
+        $('#csv-tile-preview-wrap').classList.remove('csv-hidden');
+        syncUI();
+      } catch (_) {
+        toast('No se pudo leer la loseta.');
+      }
     });
     $('#csv-tile-remove').addEventListener('click', () => {
       state.tileDataUrl = null;
       state.tileBase64 = null;
       $('#csv-input-tile').value = '';
       $('#csv-tile-preview-wrap').classList.add('csv-hidden');
+      syncUI();
     });
 
     // Acordeones
@@ -960,14 +1167,7 @@
     $('#csv-compare-range').addEventListener('input', (e) => {
       $('#csv-compare').style.setProperty('--csv-pos', `${e.target.value}%`);
     });
-    $('#csv-save-btn').addEventListener('click', () => {
-      if (!state.resultDataUrl) return;
-      const a = document.createElement('a');
-      a.href = state.resultDataUrl;
-      a.download = 'como-se-veria-resultado.jpg';
-      a.click();
-      toast('Guardando foto...');
-    });
+    $('#csv-save-btn').addEventListener('click', downloadResultAsPng);
     $('#csv-fallback-btn').addEventListener('click', copyPromptAndDownload);
 
     // Configuración de IA
@@ -1013,6 +1213,14 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   }
+
+  window.ComoSeVeriaApp = {
+    init,
+    buildPrompt,
+    getState: () => JSON.parse(JSON.stringify(state)),
+    showEditorView,
+    showResultView
+  };
 
   document.addEventListener('DOMContentLoaded', init);
 })();
