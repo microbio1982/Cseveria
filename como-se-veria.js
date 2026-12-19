@@ -61,7 +61,7 @@
         { id: 'cruz_moderna', name: 'Líneas en cruz', desc: 'Franjas LED lineales cruzadas', prompt: 'modern flat drywall ceiling with recessed intersecting cross-shaped linear LED light channels', svg: '<rect x="6" y="6" width="88" height="44" fill="#1e293b"/><line x1="16" y1="28" x2="84" y2="28" stroke="#fde68a" stroke-width="3"/><line x1="50" y1="10" x2="50" y2="46" stroke="#fde68a" stroke-width="3"/>' },
         { id: 'marco_doble', name: 'Doble isla gemela', desc: 'Dos paneles paralelos flotantes', prompt: 'twin parallel floating rectangular drywall ceiling panels with soft glowing LED borders', svg: '<rect x="6" y="6" width="88" height="44" fill="#0f172a"/><rect x="14" y="14" width="30" height="28" fill="#334155" stroke="#e6c25c" stroke-width="2"/><rect x="56" y="14" width="30" height="28" fill="#334155" stroke="#e6c25c" stroke-width="2"/>' },
         { id: 'cajillo_cortinero', name: 'Con cortinero oculto', desc: 'Canal para cortinas iluminado', prompt: 'smooth drywall ceiling with recessed illuminated curtain cove slot along the window wall', svg: '<rect x="6" y="6" width="88" height="44" fill="#1e293b"/><rect x="6" y="6" width="88" height="10" fill="#0f172a"/><line x1="6" y1="17" x2="94" y2="17" stroke="#fde68a" stroke-width="2.5"/>' },
-        { id: 'ovalo_orgánico', name: 'Isla ovalada', desc: 'Curva suave contemporánea', prompt: 'organic oval-shaped floating drywall ceiling island with soft perimeter LED cove lighting', svg: '<rect x="6" y="6" width="88" height="44" fill="#0f172a"/><ellipse cx="50" cy="28" rx="32" ry="15" fill="#334155" stroke="#e6c25c" stroke-width="2.2"/>' },
+        { id: 'ovalo_organico', name: 'Isla ovalada', desc: 'Curva suave contemporánea', prompt: 'organic oval-shaped floating drywall ceiling island with soft perimeter LED cove lighting', svg: '<rect x="6" y="6" width="88" height="44" fill="#0f172a"/><ellipse cx="50" cy="28" rx="32" ry="15" fill="#334155" stroke="#e6c25c" stroke-width="2.2"/>' },
         { id: 'listones_madera', name: 'Plafón con madera', desc: 'Combinación tablaroca y duela', prompt: 'modern ceiling combining smooth drywall soffit with warm slatted wood ceiling panel insert and LED strip', svg: '<rect x="6" y="6" width="88" height="44" fill="#1e293b"/><rect x="18" y="14" width="64" height="28" fill="#7b4c26" stroke="#e6c25c" stroke-width="1.5"/><path d="M26 14V42M34 14V42M42 14V42M50 14V42M58 14V42M66 14V42M74 14V42" stroke="#4a2c16" stroke-width="1.5"/>' },
         { id: 'marco_spots', name: 'Marco con spots', desc: 'Cajillo limpio + luminarias', prompt: 'clean recessed drywall frame ceiling fitted with evenly spaced recessed downlight spotlights', svg: '<rect x="6" y="6" width="88" height="44" fill="#1e293b"/><rect x="16" y="14" width="68" height="28" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/><circle cx="24" cy="10" r="2" fill="#fde68a"/><circle cx="50" cy="10" r="2" fill="#fde68a"/><circle cx="76" cy="10" r="2" fill="#fde68a"/><circle cx="24" cy="46" r="2" fill="#fde68a"/><circle cx="50" cy="46" r="2" fill="#fde68a"/><circle cx="76" cy="46" r="2" fill="#fde68a"/>' },
         { id: 'lineas_diagonales', name: 'Líneas geométricas', desc: 'Canales LED en ángulo moderno', prompt: 'contemporary flat drywall ceiling with sleek recessed diagonal linear LED strips in geometric pattern', svg: '<rect x="6" y="6" width="88" height="44" fill="#1e293b"/><line x1="12" y1="42" x2="50" y2="10" stroke="#fde68a" stroke-width="2.5"/><line x1="40" y1="46" x2="88" y2="14" stroke="#38bdf8" stroke-width="2"/>' },
@@ -255,7 +255,7 @@
       container.appendChild(btn);
     });
 
-    // Opción libre: Otro color
+    // Opción libre: Otro color (usa 'change' para no cerrar el selector en móvil)
     const isCustom = selectedColor && selectedColor.id === 'custom';
     const customWrap = document.createElement('label');
     customWrap.className = 'csv-swatch-item' + (isCustom ? ' csv-selected' : '');
@@ -266,7 +266,7 @@
       <span class="csv-swatch-label">Otro color</span>
     `;
     const colorInput = customWrap.querySelector('input');
-    colorInput.addEventListener('input', (e) => {
+    colorInput.addEventListener('change', (e) => {
       const hex = e.target.value;
       onSelect({ id: 'custom', name: hex.toUpperCase(), hex, prompt: `custom color ${hex}` });
     });
@@ -574,7 +574,11 @@
       if (state.floor.wallTile !== 'solo_piso') {
         const wtDesc = state.floor.wallTileItem
           ? state.floor.wallTileItem.prompt
-          : (state.floor.wallTile === 'salpicadero_cocina' ? 'modern ceramic kitchen backsplash tiles' : 'modern ceramic bathroom wall tiles');
+          : state.floor.wallTile === 'salpicadero_cocina'
+            ? 'modern ceramic kitchen backsplash tiles'
+            : state.floor.wallTile === 'mosaicos'
+              ? 'decorative patterned ceramic mosaic wall tiles'
+              : 'modern ceramic bathroom wall tiles';
         fDesc += ` Also apply ${wtDesc}.`;
       }
       edits.push(fDesc);
@@ -766,16 +770,25 @@
       });
     });
 
-    // Limpiar zona
+    // Limpiar zona (reinicia también las insignias de catálogo)
     $$('[data-clear-zone]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const z = btn.dataset.clearZone;
         state[z].active = false;
-        if (z === 'ceiling') state.ceiling.catalogItem = null;
-        if (z === 'walls') state.walls.nicheItem = null;
+        if (z === 'ceiling') {
+          state.ceiling.catalogItem = null;
+          $('#csv-ceiling-catalog-badge').textContent = '+12 diseños';
+        }
+        if (z === 'walls') {
+          state.walls.nicheItem = null;
+          $('#csv-niches-catalog-badge').textContent = '+10 diseños';
+        }
         if (z === 'floor') {
           state.floor.catalogItem = null;
           state.floor.wallTileItem = null;
+          $('#csv-floors-catalog-badge').textContent = '+12';
+          $('#csv-walltiles-catalog-badge').textContent = 'Prefabricados';
+          $('#csv-grouts-catalog-badge').textContent = '+10 tonos';
         }
         syncUI();
       });
