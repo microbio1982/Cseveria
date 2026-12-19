@@ -188,7 +188,7 @@ html, body.csv-body {
 .csv-step-title { margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--csv-text); }
 .csv-step-hint { margin-left: auto; font-size: 0.78rem; color: var(--csv-muted); }
 
-/* Paso 1: Tu foto (mantiene proporción amplia) */
+/* Paso 1: Tu foto */
 .csv-photo-frame {
   position: relative;
   width: 100%;
@@ -463,6 +463,16 @@ html, body.csv-body {
   gap: 8px;
   cursor: pointer;
 }
+.csv-catalog-btn.csv-selected {
+  border-color: var(--csv-gold);
+  background: rgba(230, 194, 92, 0.2);
+  box-shadow: 0 0 0 1px rgba(230, 194, 92, 0.45);
+}
+.csv-catalog-btn.csv-selected .csv-catalog-badge {
+  background: var(--csv-gold);
+  color: #070d19;
+  border-color: var(--csv-gold);
+}
 .csv-catalog-inline { flex: 1; min-width: 160px; }
 .csv-catalog-badge {
   font-size: 0.68rem;
@@ -532,8 +542,17 @@ html, body.csv-body {
   justify-content: center;
 }
 
+.csv-swatch-original-circle {
+  background: rgba(15, 23, 42, 0.9);
+  color: #cbd5e1;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-style: dashed;
+}
+
 .csv-swatch-item.csv-selected .csv-swatch-circle {
   border-color: var(--csv-gold);
+  border-style: solid;
   box-shadow: 0 0 0 3px rgba(230, 194, 92, 0.35);
   transform: scale(1.06);
 }
