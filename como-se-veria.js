@@ -134,6 +134,50 @@
     }
   };
 
+  function createDefaultCeiling() {
+    return {
+      active: false,
+      type: null,
+      catalogItem: null,
+      colorCat: 'neutros',
+      color: null,
+      bgColorCat: 'neutros',
+      bgColor: null,
+      led: 'calida_3000k',
+      intensity: 70,
+      spots: 'si'
+    };
+  }
+
+  function createDefaultWalls() {
+    return {
+      active: false,
+      colorCat: 'neutros',
+      color: null,
+      secondaryColorCat: 'neutros',
+      secondaryColor: null,
+      finish: 'mate',
+      style: 'solo_pintura',
+      target: 'fondo',
+      lambrinTone: 'roble_natural',
+      nicheItem: null
+    };
+  }
+
+  function createDefaultFloor() {
+    return {
+      active: false,
+      space: 'general',
+      material: null,
+      catalogItem: null,
+      wallTile: 'solo_piso',
+      wallTileItem: null,
+      size: '60x60',
+      pattern: 'recto',
+      grout: 'sin_boquilla'
+    };
+  }
+
   // --- Estado global de la app ---
   const state = {
     photoDataUrl: null,
@@ -145,41 +189,9 @@
     tileBase64: null,
     resultDataUrl: null,
     activeCatalog: null,
-    ceiling: {
-      active: false,
-      type: null,
-      catalogItem: null,
-      colorCat: 'neutros',
-      color: null,
-      bgColorCat: 'neutros',
-      bgColor: null,
-      led: 'calida_3000k',
-      intensity: 70,
-      spots: 'si'
-    },
-    walls: {
-      active: false,
-      colorCat: 'neutros',
-      color: null,
-      secondaryColorCat: 'neutros',
-      secondaryColor: null,
-      finish: 'mate',
-      style: 'solo_pintura',
-      target: 'fondo',
-      lambrinTone: 'roble_natural',
-      nicheItem: null
-    },
-    floor: {
-      active: false,
-      space: 'general',
-      material: null,
-      catalogItem: null,
-      wallTile: 'solo_piso',
-      wallTileItem: null,
-      size: '60x60',
-      pattern: 'recto',
-      grout: 'sin_boquilla'
-    },
+    ceiling: createDefaultCeiling(),
+    walls: createDefaultWalls(),
+    floor: createDefaultFloor(),
     settings: {
       provider: 'cloudflare',
       cfUrl: '',
@@ -280,27 +292,83 @@
     });
   }
 
-  // --- Renderizado de paletas de color con pestañas ---
+  // --- Limpieza automática de selecciones al terminar/regresar ---
+  function resetSelections() {
+    state.ceiling = createDefaultCeiling();
+    state.walls = createDefaultWalls();
+    state.floor = createDefaultFloor();
+    state.tileDataUrl = null;
+    state.tileBase64 = null;
+
+    const tileInput = $('#csv-input-tile');
+    if (tileInput) tileInput.value = '';
+    const tileWrap = $('#csv-tile-preview-wrap');
+    if (tileWrap) tileWrap.classList.add('csv-hidden');
+    const tileImg = $('#csv-tile-preview');
+    if (tileImg) tileImg.removeAttribute('src');
+
+    $('#csv-ceiling-catalog-badge').textContent = '+12 diseños';
+    $('#csv-niches-catalog-badge').textContent = '+10 diseños';
+    $('#csv-floors-catalog-badge').textContent = '+12';
+    $('#csv-walltiles-catalog-badge').textContent = 'Prefabricados';
+    $('#csv-grouts-catalog-badge').textContent = '+10 tonos';
+
+    $('#csv-ceiling-intensity').value = '70';
+    $('#csv-intensity-label').textContent = 'Media (70%)';
+
+    // Reinicia pestañas de categoría de color a la primera pestaña
+    $$('[data-tab-group]').forEach((group) => {
+      group.querySelectorAll('.csv-color-tab').forEach((t) => {
+        t.classList.toggle('csv-selected', t.dataset.colorCat === 'neutros');
+      });
+    });
+
+    // Cierra los acordeones para iniciar limpio
+    $$('.csv-acc-trigger').forEach((btn) => {
+      btn.setAttribute('aria-expanded', 'false');
+      const panel = document.getElementById(btn.getAttribute('aria-controls'));
+      if (panel) panel.classList.add('csv-hidden');
+    });
+
+    refreshAllColorRows();
+    renderLambrinSwatches();
+    syncUI();
+  }
+
+  // --- Renderizado de paletas de color con opción Original + Toggle ---
   function renderColorSwatches(containerId, category, selectedColor, onSelect) {
     const container = $(containerId);
     if (!container) return;
     const list = COLOR_PALETTES[category] || COLOR_PALETTES.neutros;
     container.innerHTML = '';
 
+    // Botón explícito para dejar el color original
+    const origBtn = document.createElement('button');
+    origBtn.type = 'button';
+    origBtn.className = 'csv-swatch-item' + (!selectedColor ? ' csv-selected' : '');
+    origBtn.innerHTML = `
+      <span class="csv-swatch-circle csv-swatch-original-circle" aria-hidden="true">⊘</span>
+      <span class="csv-swatch-label">Original</span>
+    `;
+    origBtn.addEventListener('click', () => onSelect(null));
+    container.appendChild(origBtn);
+
     list.forEach((c) => {
+      const isSelected = Boolean(selectedColor && selectedColor.id === c.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'csv-swatch-item' + (selectedColor && selectedColor.id === c.id ? ' csv-selected' : '');
+      btn.className = 'csv-swatch-item' + (isSelected ? ' csv-selected' : '');
       btn.innerHTML = `
         <span class="csv-swatch-circle" style="background:${c.hex};"></span>
         <span class="csv-swatch-label">${c.name}</span>
       `;
-      btn.addEventListener('click', () => onSelect(c));
+      // Tocar el mismo color otra vez lo quita y vuelve a Original
+      btn.addEventListener('click', () => onSelect(isSelected ? null : c));
       container.appendChild(btn);
     });
 
     // Opción libre: Otro color (usa 'change' para no cerrar el selector en móvil)
-    const isCustom = selectedColor && selectedColor.id === 'custom';
+    const isCustom = Boolean(selectedColor && selectedColor.id === 'custom');
     const customWrap = document.createElement('label');
     customWrap.className = 'csv-swatch-item' + (isCustom ? ' csv-selected' : '');
     customWrap.innerHTML = `
@@ -342,25 +410,25 @@
   function refreshAllColorRows() {
     renderColorSwatches('#csv-ceiling-colors', state.ceiling.colorCat, state.ceiling.color, (c) => {
       state.ceiling.color = c;
-      state.ceiling.active = true;
+      if (c) state.ceiling.active = true;
       refreshAllColorRows();
       syncUI();
     });
     renderColorSwatches('#csv-ceiling-bg-colors', state.ceiling.bgColorCat, state.ceiling.bgColor, (c) => {
       state.ceiling.bgColor = c;
-      state.ceiling.active = true;
+      if (c) state.ceiling.active = true;
       refreshAllColorRows();
       syncUI();
     });
     renderColorSwatches('#csv-wall-colors', state.walls.colorCat, state.walls.color, (c) => {
       state.walls.color = c;
-      state.walls.active = true;
+      if (c) state.walls.active = true;
       refreshAllColorRows();
       syncUI();
     });
     renderColorSwatches('#csv-wall-secondary-colors', state.walls.secondaryColorCat, state.walls.secondaryColor, (c) => {
       state.walls.secondaryColor = c;
-      state.walls.active = true;
+      if (c) state.walls.active = true;
       refreshAllColorRows();
       syncUI();
     });
@@ -405,7 +473,7 @@
         if (key === 'ceilings') {
           state.ceiling.active = true;
           state.ceiling.catalogItem = item;
-          state.ceiling.type = 'decorativo_led';
+          state.ceiling.type = null; // No marca ninguna tarjeta básica como si estuviera seleccionada
           $('#csv-ceiling-catalog-badge').textContent = item.name;
         } else if (key === 'niches') {
           state.walls.active = true;
@@ -415,11 +483,16 @@
         } else if (key === 'floors') {
           state.floor.active = true;
           state.floor.catalogItem = item;
+          state.floor.material = null; // Limpia material básico para no mostrar selección duplicada
+          state.tileDataUrl = null;
+          state.tileBase64 = null;
+          $('#csv-input-tile').value = '';
+          $('#csv-tile-preview-wrap').classList.add('csv-hidden');
           $('#csv-floors-catalog-badge').textContent = item.name;
         } else if (key === 'wallTiles') {
           state.floor.active = true;
           state.floor.wallTileItem = item;
-          if (state.floor.wallTile === 'solo_piso') state.floor.wallTile = 'azulejo_bano';
+          state.floor.wallTile = null; // Limpia botón básico para resaltar solo el catálogo
           $('#csv-walltiles-catalog-badge').textContent = item.name;
         } else if (key === 'grouts') {
           state.floor.active = true;
@@ -444,10 +517,19 @@
   // --- Sincronización visual de toda la interfaz ---
   function syncUI() {
     // Techo / Plafón
+    const hasCeilingCatalog = Boolean(state.ceiling.catalogItem);
     $$('[data-ceiling-type]').forEach((b) => {
-      b.classList.toggle('csv-selected', state.ceiling.active && b.dataset.ceilingType === state.ceiling.type);
+      b.classList.toggle(
+        'csv-selected',
+        state.ceiling.active && !hasCeilingCatalog && b.dataset.ceilingType === state.ceiling.type
+      );
     });
-    const showCeilingBg = state.ceiling.active && ['decorativo_led', 'isla_flotante', 'escalonado'].includes(state.ceiling.type);
+    const ceilingCatBtn = $('[data-open-catalog="ceilings"]');
+    if (ceilingCatBtn) ceilingCatBtn.classList.toggle('csv-selected', state.ceiling.active && hasCeilingCatalog);
+
+    const showCeilingBg =
+      state.ceiling.active &&
+      (hasCeilingCatalog || ['decorativo_led', 'isla_flotante', 'escalonado'].includes(state.ceiling.type));
     $('#csv-ceiling-bg-group').classList.toggle('csv-hidden', !showCeilingBg);
 
     $$('[data-ceiling-led]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.ceilingLed === state.ceiling.led));
@@ -457,9 +539,11 @@
     cItem.classList.toggle('csv-zone-active', state.ceiling.active);
     $('#csv-badge-ceiling').textContent = state.ceiling.active
       ? [
-          state.ceiling.catalogItem ? state.ceiling.catalogItem.name : (state.ceiling.type || '').replace('_', ' '),
-          state.ceiling.color ? state.ceiling.color.name : null
-        ].filter(Boolean).join(' · ') || 'Personalizado'
+          state.ceiling.catalogItem
+            ? state.ceiling.catalogItem.name
+            : (state.ceiling.type ? state.ceiling.type.replace('_', ' ') : null),
+          state.ceiling.color ? state.ceiling.color.name : 'Color original'
+        ].filter(Boolean).join(' · ')
       : 'Sin cambios';
 
     // Paredes
@@ -470,6 +554,9 @@
     const isAccent = state.walls.style === 'muro_acento';
     const isLambrin = state.walls.style === 'lambrin_madera';
     const isNiches = state.walls.style === 'nichos_led';
+    const nichesCatBtn = $('[data-open-catalog="niches"]');
+    if (nichesCatBtn) nichesCatBtn.classList.toggle('csv-selected', state.walls.active && Boolean(state.walls.nicheItem));
+
     $('#csv-wall-primary-label').textContent = isAccent ? 'Color de la pared principal (acento)' : 'Color de paredes';
     $('#csv-wall-target-group').classList.toggle('csv-hidden', !(isAccent || isLambrin || isNiches));
     $('#csv-wall-secondary-group').classList.toggle('csv-hidden', !isAccent);
@@ -479,18 +566,37 @@
     wItem.classList.toggle('csv-zone-active', state.walls.active);
     $('#csv-badge-walls').textContent = state.walls.active
       ? [
-          state.walls.color ? state.walls.color.name : null,
+          state.walls.color ? state.walls.color.name : 'Color original',
           isLambrin ? 'Lambrín' : isNiches ? (state.walls.nicheItem ? state.walls.nicheItem.name : 'Nichos LED') : isAccent ? 'Muro de acento' : state.walls.finish
         ].filter(Boolean).join(' · ')
       : 'Sin cambios';
 
     // Piso, Baños y Cocinas
+    const hasFloorCatalog = Boolean(state.floor.catalogItem);
+    const hasWallTileCatalog = Boolean(state.floor.wallTileItem);
     $$('[data-floor-space]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.floorSpace === state.floor.space));
-    $$('[data-floor-material]').forEach((b) => b.classList.toggle('csv-selected', state.floor.active && b.dataset.floorMaterial === state.floor.material));
-    $$('[data-wall-tile]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.wallTile === state.floor.wallTile));
+    $$('[data-floor-material]').forEach((b) => {
+      b.classList.toggle(
+        'csv-selected',
+        state.floor.active && !hasFloorCatalog && !state.tileDataUrl && b.dataset.floorMaterial === state.floor.material
+      );
+    });
+    const floorsCatBtn = $('[data-open-catalog="floors"]');
+    if (floorsCatBtn) floorsCatBtn.classList.toggle('csv-selected', state.floor.active && hasFloorCatalog);
+
+    $$('[data-wall-tile]').forEach((b) => {
+      b.classList.toggle('csv-selected', !hasWallTileCatalog && b.dataset.wallTile === state.floor.wallTile);
+    });
+    const wallTilesCatBtn = $('[data-open-catalog="wallTiles"]');
+    if (wallTilesCatBtn) wallTilesCatBtn.classList.toggle('csv-selected', state.floor.active && hasWallTileCatalog);
+
     $$('[data-floor-size]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.floorSize === state.floor.size));
     $$('[data-floor-pattern]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.floorPattern === state.floor.pattern));
     $$('[data-floor-grout]').forEach((b) => b.classList.toggle('csv-selected', b.dataset.floorGrout === state.floor.grout));
+
+    const groutCatBtn = $('[data-open-catalog="grouts"]');
+    const isCatalogOnlyGrout = ['marfil', 'gris_medio', 'chocolate'].includes(state.floor.grout);
+    if (groutCatBtn) groutCatBtn.classList.toggle('csv-selected', state.floor.active && isCatalogOnlyGrout);
 
     const fItem = $('[data-zone="floor"]');
     fItem.classList.toggle('csv-zone-active', state.floor.active);
@@ -616,8 +722,19 @@
       let cDesc = state.ceiling.catalogItem
         ? state.ceiling.catalogItem.prompt
         : (typeMap[state.ceiling.type] || 'remodeled drywall ceiling');
-      if (state.ceiling.color) cDesc += ` painted ${state.ceiling.color.prompt}`;
-      if (state.ceiling.bgColor) cDesc += `, with the upper base ceiling slab painted ${state.ceiling.bgColor.prompt}`;
+
+      if (state.ceiling.color) {
+        cDesc += ` painted ${state.ceiling.color.prompt}`;
+      } else {
+        cDesc += ' keeping the original ceiling color';
+      }
+
+      if (state.ceiling.bgColor) {
+        cDesc += `, with the upper base ceiling slab painted ${state.ceiling.bgColor.prompt}`;
+      } else if (state.ceiling.catalogItem || ['decorativo_led', 'isla_flotante', 'escalonado'].includes(state.ceiling.type)) {
+        cDesc += ', keeping the upper base ceiling slab in its original color';
+      }
+
       cDesc += `, featuring ${ledMap[state.ceiling.led] || 'warm LED lighting'} at ${state.ceiling.intensity}% brightness`;
       if (state.ceiling.spots === 'si') cDesc += ' and recessed ceiling downlight spotlights';
       edits.push(`CEILING: Replace the ceiling with a ${cDesc}.`);
@@ -630,19 +747,27 @@
         derecha: 'the right side wall'
       };
       const finish = state.walls.finish || 'matte';
-      const primaryColor = state.walls.color ? `${state.walls.color.prompt} (${finish} finish)` : `${finish} neutral paint`;
+      const primaryColor = state.walls.color
+        ? `${state.walls.color.prompt} (${finish} finish)`
+        : `the original wall color (${finish} finish)`;
 
       if (state.walls.style === 'muro_acento') {
-        const secondaryColor = state.walls.secondaryColor ? `${state.walls.secondaryColor.prompt} (${finish} finish)` : `soft off-white (${finish} finish)`;
-        edits.push(`WALLS: Paint ${targetMap[state.walls.target]} in ${primaryColor} as an accent wall, and paint all remaining walls in ${secondaryColor}.`);
+        const secondaryColor = state.walls.secondaryColor
+          ? `${state.walls.secondaryColor.prompt} (${finish} finish)`
+          : `the original wall color (${finish} finish)`;
+        edits.push(`WALLS: Paint ${targetMap[state.walls.target]} in ${primaryColor} as an accent wall, and keep/paint the remaining walls in ${secondaryColor}.`);
       } else if (state.walls.style === 'lambrin_madera') {
         const tone = LAMBRIN_TONES.find((t) => t.id === state.walls.lambrinTone) || LAMBRIN_TONES[0];
-        edits.push(`WALLS: Install ${tone.prompt} on ${targetMap[state.walls.target]}, and paint the remaining walls in ${primaryColor}.`);
+        const restDesc = state.walls.color ? `paint the remaining walls in ${primaryColor}` : 'keep the remaining walls in their original color';
+        edits.push(`WALLS: Install ${tone.prompt} on ${targetMap[state.walls.target]}, and ${restDesc}.`);
       } else if (state.walls.style === 'nichos_led') {
         const niche = state.walls.nicheItem ? state.walls.nicheItem.prompt : 'modern recessed drywall niches with warm indirect LED lighting';
-        edits.push(`WALLS: Build ${niche} on ${targetMap[state.walls.target]}, painted in ${primaryColor}.`);
-      } else {
+        const colorPart = state.walls.color ? `painted in ${primaryColor}` : 'matching the original wall color';
+        edits.push(`WALLS: Build ${niche} on ${targetMap[state.walls.target]}, ${colorPart}.`);
+      } else if (state.walls.color) {
         edits.push(`WALLS: Paint the room walls in ${primaryColor}.`);
+      } else {
+        edits.push(`WALLS: Keep the original wall color with a clean ${finish} finish.`);
       }
     }
 
@@ -655,8 +780,10 @@
         : state.floor.catalogItem
           ? state.floor.catalogItem.prompt
           : `${state.floor.material || 'porcelain'} floor tiles`;
+
       let fDesc = `FLOOR (${spaceLabel}): Replace the flooring with ${floorDesc} (${sizeLabel} cm format, ${state.floor.pattern} layout pattern, ${groutItem.prompt}).`;
-      if (state.floor.wallTile !== 'solo_piso') {
+
+      if (state.floor.wallTileItem || (state.floor.wallTile && state.floor.wallTile !== 'solo_piso')) {
         const wtDesc = state.floor.wallTileItem
           ? state.floor.wallTileItem.prompt
           : state.floor.wallTile === 'salpicadero_cocina'
@@ -678,7 +805,11 @@
   }
 
   // --- Navegación entre vistas ---
-  function showEditorView() {
+  function showEditorView(shouldClearSelections = false) {
+    const comingFromResult = !$('#csv-result-view').classList.contains('csv-hidden');
+    if (shouldClearSelections || comingFromResult) {
+      resetSelections();
+    }
     $('#csv-editor-view').classList.remove('csv-hidden');
     $('#csv-bottom-bar').classList.remove('csv-hidden');
     $('#csv-result-view').classList.add('csv-hidden');
@@ -760,7 +891,6 @@
         return errData.errors[0].message;
       }
     } catch (_) {
-      // No es JSON: devuelve texto limpio truncado (sin etiquetas HTML enormes)
       const stripped = rawText.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
       if (stripped) return stripped.slice(0, 180);
     }
@@ -856,7 +986,6 @@
           });
         }
       } else {
-        // custom_json
         const headers = { 'Content-Type': 'application/json' };
         if (altKey) headers.Authorization = `Bearer ${altKey}`;
         response = await fetch(cleanAltUrl, {
@@ -947,13 +1076,13 @@
     window.addEventListener('online', updateNetworkStatus);
     window.addEventListener('offline', updateNetworkStatus);
 
-    // Logo superior y botón regresar al menú principal
-    $('#csv-brand-home').addEventListener('click', showEditorView);
-    $('#csv-home-btn').addEventListener('click', showEditorView);
-    $('#csv-edit-again-btn').addEventListener('click', showEditorView);
+    // Al regresar desde la vista de resultado, limpia automáticamente las selecciones
+    $('#csv-brand-home').addEventListener('click', () => showEditorView());
+    $('#csv-home-btn').addEventListener('click', () => showEditorView(true));
+    $('#csv-edit-again-btn').addEventListener('click', () => showEditorView(true));
     $('#csv-new-photo-btn').addEventListener('click', () => {
       setPhoto(null);
-      showEditorView();
+      showEditorView(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
@@ -985,6 +1114,9 @@
         state.tileDataUrl = compressed.dataUrl;
         state.tileBase64 = compressed.base64;
         state.floor.active = true;
+        state.floor.material = null;
+        state.floor.catalogItem = null;
+        $('#csv-floors-catalog-badge').textContent = '+12';
         $('#csv-tile-preview').src = compressed.dataUrl;
         $('#csv-tile-preview-wrap').classList.remove('csv-hidden');
         syncUI();
@@ -1010,26 +1142,30 @@
       });
     });
 
-    // Limpiar zona (reinicia también las insignias de catálogo)
+    // Limpiar zona
     $$('[data-clear-zone]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const z = btn.dataset.clearZone;
-        state[z].active = false;
         if (z === 'ceiling') {
-          state.ceiling.catalogItem = null;
+          state.ceiling = createDefaultCeiling();
           $('#csv-ceiling-catalog-badge').textContent = '+12 diseños';
-        }
-        if (z === 'walls') {
-          state.walls.nicheItem = null;
+          $('#csv-ceiling-intensity').value = '70';
+          $('#csv-intensity-label').textContent = 'Media (70%)';
+        } else if (z === 'walls') {
+          state.walls = createDefaultWalls();
           $('#csv-niches-catalog-badge').textContent = '+10 diseños';
-        }
-        if (z === 'floor') {
-          state.floor.catalogItem = null;
-          state.floor.wallTileItem = null;
+        } else if (z === 'floor') {
+          state.floor = createDefaultFloor();
+          state.tileDataUrl = null;
+          state.tileBase64 = null;
+          $('#csv-input-tile').value = '';
+          $('#csv-tile-preview-wrap').classList.add('csv-hidden');
           $('#csv-floors-catalog-badge').textContent = '+12';
           $('#csv-walltiles-catalog-badge').textContent = 'Prefabricados';
           $('#csv-grouts-catalog-badge').textContent = '+10 tonos';
         }
+        refreshAllColorRows();
+        renderLambrinSwatches();
         syncUI();
       });
     });
@@ -1094,6 +1230,10 @@
       btn.addEventListener('click', () => {
         state.walls.active = true;
         state.walls.style = btn.dataset.wallStyle;
+        if (state.walls.style !== 'nichos_led') {
+          state.walls.nicheItem = null;
+          $('#csv-niches-catalog-badge').textContent = '+10 diseños';
+        }
         syncUI();
       });
     });
@@ -1110,8 +1250,12 @@
       btn.addEventListener('click', () => {
         state.floor.active = true;
         state.floor.space = btn.dataset.floorSpace;
-        if (state.floor.space === 'bano' && !state.floor.material) state.floor.material = 'antiderrapante';
-        if (state.floor.space === 'cocina' && state.floor.wallTile === 'solo_piso') state.floor.wallTile = 'salpicadero_cocina';
+        if (state.floor.space === 'bano' && !state.floor.material && !state.floor.catalogItem) {
+          state.floor.material = 'antiderrapante';
+        }
+        if (state.floor.space === 'cocina' && state.floor.wallTile === 'solo_piso' && !state.floor.wallTileItem) {
+          state.floor.wallTile = 'salpicadero_cocina';
+        }
         syncUI();
       });
     });
@@ -1120,6 +1264,10 @@
         state.floor.active = true;
         state.floor.material = btn.dataset.floorMaterial;
         state.floor.catalogItem = null;
+        state.tileDataUrl = null;
+        state.tileBase64 = null;
+        $('#csv-input-tile').value = '';
+        $('#csv-tile-preview-wrap').classList.add('csv-hidden');
         $('#csv-floors-catalog-badge').textContent = '+12';
         syncUI();
       });
@@ -1128,6 +1276,8 @@
       btn.addEventListener('click', () => {
         state.floor.active = true;
         state.floor.wallTile = btn.dataset.wallTile;
+        state.floor.wallTileItem = null;
+        $('#csv-walltiles-catalog-badge').textContent = 'Prefabricados';
         syncUI();
       });
     });
@@ -1149,6 +1299,7 @@
       btn.addEventListener('click', () => {
         state.floor.active = true;
         state.floor.grout = btn.dataset.floorGrout;
+        $('#csv-grouts-catalog-badge').textContent = '+10 tonos';
         syncUI();
       });
     });
@@ -1217,6 +1368,7 @@
   window.ComoSeVeriaApp = {
     init,
     buildPrompt,
+    resetSelections,
     getState: () => JSON.parse(JSON.stringify(state)),
     showEditorView,
     showResultView
