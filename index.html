@@ -15,14 +15,14 @@
 </head>
 <body class="csv-body">
   <div id="csv-app" class="csv-app">
-    <!-- Barra superior compacta -->
+    <!-- Barra superior compacta (se mantiene intacta hasta integración con 90 Grados) -->
     <header class="csv-header">
-      <div class="csv-brand">
+      <button id="csv-brand-home" type="button" class="csv-brand" aria-label="Ir al inicio">
         <img src="./icon-192.png" alt="Logo Cómo se Vería" class="csv-logo" width="38" height="38" />
-        <div class="csv-brand-text">
-          <h1 class="csv-title">Cómo se Vería</h1>
-        </div>
-      </div>
+        <span class="csv-brand-text">
+          <span class="csv-title">Cómo se Vería</span>
+        </span>
+      </button>
 
       <div class="csv-header-actions">
         <span id="csv-net-pill" class="csv-net-pill csv-net-online" aria-live="polite">
@@ -30,12 +30,15 @@
           <span id="csv-net-label">En línea</span>
         </span>
         <button id="csv-open-settings" type="button" class="csv-icon-btn" aria-label="Configurar IA" title="Configurar IA">
-          ⚙️
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- Vista principal de 3 pasos -->
+    <!-- Vista principal -->
     <main id="csv-editor-view" class="csv-main">
       <!-- Paso 1: Tu foto -->
       <section class="csv-section" aria-labelledby="csv-step1-title">
@@ -47,22 +50,37 @@
 
         <div id="csv-photo-frame" class="csv-photo-frame">
           <div id="csv-photo-empty" class="csv-photo-empty">
-            <div class="csv-empty-icon" aria-hidden="true">📷</div>
+            <div class="csv-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+            </div>
             <p class="csv-empty-main">Muestra tu cuarto actual</p>
             <p class="csv-empty-sub">La IA detecta automáticamente techo, paredes y piso sin tocar tus muebles ni ventanas.</p>
           </div>
           <img id="csv-photo-preview" class="csv-photo-preview csv-hidden" alt="Foto actual de tu cuarto" />
           <span id="csv-photo-ready-badge" class="csv-photo-ready-badge csv-hidden">Foto lista ✓</span>
+          <button id="csv-photo-remove" type="button" class="csv-photo-remove csv-hidden" aria-label="Quitar foto" title="Quitar foto">✕</button>
         </div>
 
         <div class="csv-photo-buttons">
           <label class="csv-btn csv-btn-cyan csv-btn-lg csv-file-label">
             <input id="csv-input-camera" type="file" accept="image/*" capture="environment" class="csv-sr-only" />
-            <span>📷 Tomar foto</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <span>Tomar foto</span>
           </label>
           <label class="csv-btn csv-btn-dark csv-btn-lg csv-file-label">
             <input id="csv-input-gallery" type="file" accept="image/*" class="csv-sr-only" />
-            <span>🖼️ Elegir de galería</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span>Elegir de galería</span>
           </label>
         </div>
       </section>
@@ -79,7 +97,14 @@
           <article class="csv-acc-item" data-zone="ceiling">
             <button type="button" id="csv-toggle-ceiling" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-ceiling">
               <span class="csv-acc-left">
-                <span class="csv-acc-emoji" aria-hidden="true">💡</span>
+                <span class="csv-acc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                    <path d="M4 9L16 4L28 9L16 14L4 9Z" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+                    <path d="M7 12L16 8.2L25 12L16 16L7 12Z" fill="#1e293b" stroke="#e6c25c" stroke-width="1.3"/>
+                    <path d="M10 15.5L16 13L22 15.5L16 18L10 15.5Z" fill="#0f172a" stroke="#fde68a" stroke-width="1.2"/>
+                    <path d="M4 9V22M28 9V22M16 14V26" stroke="#475569" stroke-width="1.2"/>
+                  </svg>
+                </span>
                 <span class="csv-acc-texts">
                   <span class="csv-acc-name">Techo / Plafón</span>
                   <span id="csv-badge-ceiling" class="csv-acc-status">Sin cambios</span>
@@ -94,51 +119,112 @@
                 <button type="button" class="csv-clear-zone" data-clear-zone="ceiling">No cambiar techo</button>
               </div>
 
-              <div class="csv-card-grid csv-grid-3" role="group" aria-label="Tipo de plafón">
-                <button type="button" class="csv-choice-card" data-ceiling-type="sencillo">
-                  <span class="csv-choice-icon">▭</span>
+              <div class="csv-card-grid csv-grid-4" role="group" aria-label="Tipo de plafón">
+                <button type="button" class="csv-choice-card csv-art-card" data-ceiling-type="sencillo">
+                  <span class="csv-choice-art">
+                    <svg viewBox="0 0 64 44" aria-hidden="true">
+                      <polygon points="4,8 32,20 60,8 32,2" fill="#2c3e55" stroke="#64748b" stroke-width="1.5"/>
+                      <polygon points="4,8 32,20 32,42 4,34" fill="#18263b"/>
+                      <polygon points="60,8 32,20 32,42 60,34" fill="#101b2c"/>
+                    </svg>
+                  </span>
                   <span class="csv-choice-label">Sencillo</span>
                 </button>
-                <button type="button" class="csv-choice-card" data-ceiling-type="decorativo_led">
-                  <span class="csv-choice-icon">◈</span>
+                <button type="button" class="csv-choice-card csv-art-card" data-ceiling-type="decorativo_led">
+                  <span class="csv-choice-art">
+                    <svg viewBox="0 0 64 44" aria-hidden="true">
+                      <polygon points="4,8 32,22 60,8 32,2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                      <polygon points="10,9 32,19 54,9 32,4" fill="#334155" stroke="#e6c25c" stroke-width="1.6"/>
+                      <circle cx="18" cy="14" r="1.4" fill="#fef08a"/>
+                      <circle cx="46" cy="14" r="1.4" fill="#fef08a"/>
+                      <circle cx="32" cy="17" r="1.4" fill="#fef08a"/>
+                    </svg>
+                  </span>
                   <span class="csv-choice-label">Decorativo con LED</span>
                 </button>
-                <button type="button" class="csv-choice-card" data-ceiling-type="isla_flotante">
-                  <span class="csv-choice-icon">▣</span>
+                <button type="button" class="csv-choice-card csv-art-card" data-ceiling-type="isla_flotante">
+                  <span class="csv-choice-art">
+                    <svg viewBox="0 0 64 44" aria-hidden="true">
+                      <polygon points="4,8 32,20 60,8 32,2" fill="#162235" stroke="#475569" stroke-width="1.2"/>
+                      <polygon points="16,13 32,21 48,13 32,6" fill="#475569" stroke="#e6c25c" stroke-width="1.5"/>
+                      <path d="M16,13 L16,17 L32,25 L48,17 L48,13" fill="#2c3a4f" stroke="#94a3b8" stroke-width="1"/>
+                    </svg>
+                  </span>
                   <span class="csv-choice-label">Isla flotante</span>
                 </button>
+                <button type="button" class="csv-choice-card csv-art-card" data-ceiling-type="escalonado">
+                  <span class="csv-choice-art">
+                    <svg viewBox="0 0 64 44" aria-hidden="true">
+                      <polygon points="6,10 32,22 58,10 32,2" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                      <polygon points="12,10 32,19 52,10 32,4" fill="#334155" stroke="#e6c25c" stroke-width="1.3"/>
+                      <polygon points="19,10 32,16 45,10 32,6" fill="#475569" stroke="#fde68a" stroke-width="1.4"/>
+                    </svg>
+                  </span>
+                  <span class="csv-choice-label">Escalonado</span>
+                </button>
               </div>
+
+              <button type="button" class="csv-catalog-btn" data-open-catalog="ceilings">
+                <span class="csv-catalog-btn-left">✨ Ver catálogo de diseños decorativos</span>
+                <span class="csv-catalog-badge" id="csv-ceiling-catalog-badge">+12 diseños</span>
+              </button>
 
               <div class="csv-field-block">
                 <span class="csv-field-label">Color del plafón</span>
+                <div class="csv-color-tabs" data-tab-group="ceiling" role="tablist" aria-label="Categoría de color del plafón">
+                  <button type="button" class="csv-color-tab csv-selected" data-color-cat="neutros">Blancos y Neutros</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="calidos">Cálidos</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="grises">Grises</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="acentos">Acentos</button>
+                </div>
                 <div id="csv-ceiling-colors" class="csv-swatch-row"></div>
               </div>
 
-              <!-- Segundo grupo: solo para Isla flotante o Decorativo con LED -->
+              <!-- Segundo grupo: solo para Isla flotante, Decorativo con LED o Escalonado -->
               <div id="csv-ceiling-bg-group" class="csv-field-block csv-hidden">
-                <span class="csv-field-label">Color del techo de fondo <small class="csv-muted">(losa arriba de la isla)</small></span>
+                <span class="csv-field-label">Color del techo de fondo <small class="csv-muted">(losa superior)</small></span>
+                <div class="csv-color-tabs" data-tab-group="ceilingBg" role="tablist" aria-label="Categoría de color del techo de fondo">
+                  <button type="button" class="csv-color-tab csv-selected" data-color-cat="neutros">Blancos y Neutros</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="calidos">Cálidos</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="grises">Grises</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="acentos">Acentos</button>
+                </div>
                 <div id="csv-ceiling-bg-colors" class="csv-swatch-row"></div>
               </div>
 
-              <button type="button" class="csv-more-link" data-more-target="csv-ceiling-more" aria-expanded="false">
-                Más opciones ▾
-              </button>
-
-              <div id="csv-ceiling-more" class="csv-more-box csv-hidden">
+              <!-- Iluminación integrada (siempre visible y clara) -->
+              <div class="csv-more-box">
                 <div class="csv-field-block">
-                  <span class="csv-field-label">Luz LED</span>
-                  <div class="csv-chip-row">
-                    <button type="button" class="csv-chip" data-ceiling-led="calida_3000k">Cálida 3000K</button>
-                    <button type="button" class="csv-chip" data-ceiling-led="neutra_4000k">Neutra 4000K</button>
-                    <button type="button" class="csv-chip" data-ceiling-led="fria_6500k">Fría 6500K</button>
-                    <button type="button" class="csv-chip" data-ceiling-led="rgb">RGB</button>
+                  <span class="csv-field-label">Iluminación integrada</span>
+                  <div class="csv-chip-row csv-light-row">
+                    <button type="button" class="csv-light-btn" data-ceiling-led="calida_3000k">
+                      <span class="csv-light-dot csv-dot-warm"></span> Luz Cálida
+                    </button>
+                    <button type="button" class="csv-light-btn" data-ceiling-led="neutra_4000k">
+                      <span class="csv-light-dot csv-dot-neutral"></span> Luz Neutra
+                    </button>
+                    <button type="button" class="csv-light-btn" data-ceiling-led="fria_6500k">
+                      <span class="csv-light-dot csv-dot-cold"></span> Luz Fría
+                    </button>
+                    <button type="button" class="csv-light-btn csv-light-rgb" data-ceiling-led="rgb">
+                      <span class="csv-light-dot csv-dot-rgb"></span> Luz RGB / Color
+                    </button>
                   </div>
                 </div>
+
+                <div class="csv-field-block">
+                  <div class="csv-range-head">
+                    <span class="csv-field-label">Intensidad de luz</span>
+                    <span id="csv-intensity-label" class="csv-muted">Media (70%)</span>
+                  </div>
+                  <input id="csv-ceiling-intensity" type="range" min="20" max="100" step="10" value="70" class="csv-slider" aria-label="Intensidad de luz LED" />
+                </div>
+
                 <div class="csv-field-block">
                   <span class="csv-field-label">Spots empotrados</span>
                   <div class="csv-chip-row">
-                    <button type="button" class="csv-chip" data-ceiling-spots="si">Sí</button>
-                    <button type="button" class="csv-chip" data-ceiling-spots="no">No</button>
+                    <button type="button" class="csv-chip" data-ceiling-spots="si">Sí, con spots</button>
+                    <button type="button" class="csv-chip" data-ceiling-spots="no">Sin spots</button>
                   </div>
                 </div>
               </div>
@@ -149,7 +235,14 @@
           <article class="csv-acc-item" data-zone="walls">
             <button type="button" id="csv-toggle-walls" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-walls">
               <span class="csv-acc-left">
-                <span class="csv-acc-emoji" aria-hidden="true">🎨</span>
+                <span class="csv-acc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                    <path d="M5 7L12 10V25L5 22V7Z" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+                    <path d="M12 10H20V25H12V10Z" fill="#1e293b" stroke="#e6c25c" stroke-width="1.2"/>
+                    <path d="M27 7L20 10V25L27 22V7Z" fill="#334155" stroke="#94a3b8" stroke-width="1.2"/>
+                    <rect x="14" y="13" width="4" height="7" rx="0.8" fill="#0f172a" stroke="#fde68a" stroke-width="1"/>
+                  </svg>
+                </span>
                 <span class="csv-acc-texts">
                   <span class="csv-acc-name">Paredes</span>
                   <span id="csv-badge-walls" class="csv-acc-status">Sin cambios</span>
@@ -160,45 +253,122 @@
 
             <div id="csv-panel-walls" class="csv-acc-panel csv-hidden">
               <div class="csv-panel-top-row">
-                <span class="csv-field-label">Color de paredes</span>
+                <span class="csv-field-label" id="csv-wall-primary-label">Color de paredes</span>
                 <button type="button" class="csv-clear-zone" data-clear-zone="walls">No cambiar paredes</button>
               </div>
 
-              <div id="csv-wall-colors" class="csv-swatch-row"></div>
-
-              <button type="button" class="csv-more-link" data-more-target="csv-walls-more" aria-expanded="false">
-                Más opciones ▾
-              </button>
-
-              <div id="csv-walls-more" class="csv-more-box csv-hidden">
-                <div class="csv-field-block">
-                  <span class="csv-field-label">Acabado</span>
-                  <div class="csv-chip-row">
-                    <button type="button" class="csv-chip" data-wall-finish="mate">Mate</button>
-                    <button type="button" class="csv-chip" data-wall-finish="satinado">Satinado</button>
-                    <button type="button" class="csv-chip" data-wall-finish="brillante">Brillante</button>
-                  </div>
+              <div class="csv-field-block">
+                <div class="csv-color-tabs" data-tab-group="walls" role="tablist" aria-label="Categoría de color de paredes">
+                  <button type="button" class="csv-color-tab csv-selected" data-color-cat="neutros">Blancos y Neutros</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="calidos">Cálidos</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="grises">Grises</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="acentos">Acentos</button>
                 </div>
-                <div class="csv-field-block">
-                  <span class="csv-field-label">Estilo</span>
-                  <div class="csv-chip-row">
-                    <button type="button" class="csv-chip" data-wall-style="solo_pintura">Solo pintura</button>
-                    <button type="button" class="csv-chip" data-wall-style="muro_acento">Muro de acento</button>
-                    <button type="button" class="csv-chip" data-wall-style="lambrin_madera">Lambrín madera</button>
-                    <button type="button" class="csv-chip" data-wall-style="nichos_led">Nichos con LED</button>
-                  </div>
+                <div id="csv-wall-colors" class="csv-swatch-row"></div>
+              </div>
+
+              <div class="csv-field-block">
+                <span class="csv-field-label">Acabado</span>
+                <div class="csv-chip-row csv-grid-3-row">
+                  <button type="button" class="csv-chip" data-wall-finish="mate">Mate</button>
+                  <button type="button" class="csv-chip" data-wall-finish="satinado">Satinado</button>
+                  <button type="button" class="csv-chip" data-wall-finish="brillante">Brillante</button>
                 </div>
               </div>
+
+              <div class="csv-field-block">
+                <span class="csv-field-label">Estilo de pared</span>
+                <div class="csv-card-grid csv-grid-4" role="group" aria-label="Estilo de pared">
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-style="solo_pintura">
+                    <span class="csv-choice-art">
+                      <svg viewBox="0 0 64 44" aria-hidden="true">
+                        <rect x="6" y="6" width="52" height="32" rx="2" fill="#2c3e55" stroke="#94a3b8" stroke-width="1.2"/>
+                        <line x1="6" y1="30" x2="58" y2="30" stroke="#64748b" stroke-width="1"/>
+                      </svg>
+                    </span>
+                    <span class="csv-choice-label">Solo pintura</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-style="muro_acento">
+                    <span class="csv-choice-art">
+                      <svg viewBox="0 0 64 44" aria-hidden="true">
+                        <polygon points="4,4 18,10 18,34 4,40" fill="#cbd5e1"/>
+                        <rect x="18" y="10" width="28" height="24" fill="#334155" stroke="#e6c25c" stroke-width="1.4"/>
+                        <polygon points="60,4 46,10 46,34 60,40" fill="#d9a066"/>
+                      </svg>
+                    </span>
+                    <span class="csv-choice-label">Muro de acento</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-style="lambrin_madera">
+                    <span class="csv-choice-art">
+                      <svg viewBox="0 0 64 44" aria-hidden="true">
+                        <rect x="14" y="6" width="36" height="32" fill="#8c5a32" stroke="#e6c25c" stroke-width="1.2"/>
+                        <path d="M18 6V38M23 6V38M28 6V38M33 6V38M38 6V38M43 6V38M47 6V38" stroke="#4a2c16" stroke-width="1.6"/>
+                      </svg>
+                    </span>
+                    <span class="csv-choice-label">Lambrín madera</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-style="nichos_led">
+                    <span class="csv-choice-art">
+                      <svg viewBox="0 0 64 44" aria-hidden="true">
+                        <rect x="6" y="6" width="52" height="32" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                        <rect x="13" y="12" width="12" height="20" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/>
+                        <rect x="30" y="12" width="21" height="8" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/>
+                        <rect x="30" y="24" width="21" height="8" fill="#0f172a" stroke="#fde68a" stroke-width="1.3"/>
+                      </svg>
+                    </span>
+                    <span class="csv-choice-label">Nichos con LED</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ubicación de pared (para Muro de acento, Lambrín y Nichos) -->
+              <div id="csv-wall-target-group" class="csv-field-block csv-hidden">
+                <span class="csv-field-label">¿Dónde aplicarlo?</span>
+                <div class="csv-chip-row csv-grid-3-row">
+                  <button type="button" class="csv-chip" data-wall-target="fondo">Pared del fondo</button>
+                  <button type="button" class="csv-chip" data-wall-target="izquierda">Pared izquierda</button>
+                  <button type="button" class="csv-chip" data-wall-target="derecha">Pared derecha</button>
+                </div>
+              </div>
+
+              <!-- Segundo color (solo para Muro de acento) -->
+              <div id="csv-wall-secondary-group" class="csv-field-block csv-hidden">
+                <span class="csv-field-label">Color de las demás paredes</span>
+                <div class="csv-color-tabs" data-tab-group="wallsSecondary" role="tablist" aria-label="Categoría de color de las demás paredes">
+                  <button type="button" class="csv-color-tab csv-selected" data-color-cat="neutros">Blancos y Neutros</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="calidos">Cálidos</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="grises">Grises</button>
+                  <button type="button" class="csv-color-tab" data-color-cat="acentos">Acentos</button>
+                </div>
+                <div id="csv-wall-secondary-colors" class="csv-swatch-row"></div>
+              </div>
+
+              <!-- Tonos reales de lambrín (solo para Lambrín madera) -->
+              <div id="csv-lambrin-group" class="csv-field-block csv-hidden">
+                <span class="csv-field-label">Tono de lambrín</span>
+                <div id="csv-lambrin-swatches" class="csv-swatch-row"></div>
+              </div>
+
+              <button type="button" class="csv-catalog-btn" data-open-catalog="niches">
+                <span class="csv-catalog-btn-left">✨ Ver catálogo de nichos con LED</span>
+                <span class="csv-catalog-badge" id="csv-niches-catalog-badge">+10 diseños</span>
+              </button>
             </div>
           </article>
 
-          <!-- 2.3 Piso -->
+          <!-- 2.3 Piso, Baños y Cocinas -->
           <article class="csv-acc-item" data-zone="floor">
             <button type="button" id="csv-toggle-floor" class="csv-acc-trigger" aria-expanded="false" aria-controls="csv-panel-floor">
               <span class="csv-acc-left">
-                <span class="csv-acc-emoji" aria-hidden="true">🧱</span>
+                <span class="csv-acc-icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+                    <path d="M5 10L16 5L27 10V22L16 27L5 22V10Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.2"/>
+                    <path d="M5 22L16 17L27 22L16 27L5 22Z" fill="#334155" stroke="#e6c25c" stroke-width="1.1"/>
+                    <path d="M10.5 24.5L21.5 19.5M10.5 19.5L21.5 24.5" stroke="#64748b" stroke-width="1"/>
+                  </svg>
+                </span>
                 <span class="csv-acc-texts">
-                  <span class="csv-acc-name">Piso</span>
+                  <span class="csv-acc-name">Piso, Baños y Cocinas</span>
                   <span id="csv-badge-floor" class="csv-acc-status">Sin cambios</span>
                 </span>
               </span>
@@ -207,72 +377,143 @@
 
             <div id="csv-panel-floor" class="csv-acc-panel csv-hidden">
               <div class="csv-panel-top-row">
-                <span class="csv-field-label">Material del piso</span>
+                <span class="csv-field-label">Área / Tipo de espacio</span>
                 <button type="button" class="csv-clear-zone" data-clear-zone="floor">No cambiar piso</button>
               </div>
 
-              <div class="csv-card-grid csv-grid-2" role="group" aria-label="Material del piso">
-                <button type="button" class="csv-choice-card" data-floor-material="porcelanato">
-                  <span class="csv-choice-icon">⬜</span>
-                  <span class="csv-choice-label">Porcelanato</span>
+              <div class="csv-card-grid csv-grid-3" role="group" aria-label="Tipo de espacio">
+                <button type="button" class="csv-space-btn" data-floor-space="general">
+                  <span class="csv-space-title">General</span>
+                  <small>Habitaciones / Sala</small>
                 </button>
-                <button type="button" class="csv-choice-card" data-floor-material="marmol">
-                  <span class="csv-choice-icon">🪨</span>
-                  <span class="csv-choice-label">Mármol</span>
+                <button type="button" class="csv-space-btn" data-floor-space="bano">
+                  <span class="csv-space-title">Baño</span>
+                  <small>Antiderrapante + Muro</small>
                 </button>
-                <button type="button" class="csv-choice-card" data-floor-material="madera">
-                  <span class="csv-choice-icon">🪵</span>
-                  <span class="csv-choice-label">Madera</span>
+                <button type="button" class="csv-space-btn" data-floor-space="cocina">
+                  <span class="csv-space-title">Cocina</span>
+                  <small>Piso + Salpicadero</small>
                 </button>
-                <button type="button" class="csv-choice-card" data-floor-material="cemento">
-                  <span class="csv-choice-icon">◼️</span>
-                  <span class="csv-choice-label">Cemento</span>
-                </button>
+              </div>
+
+              <div class="csv-field-block">
+                <span class="csv-field-label">Material del piso</span>
+                <div class="csv-card-grid csv-grid-4" role="group" aria-label="Material del piso">
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="porcelanato">
+                    <span class="csv-mat-swatch csv-mat-porcelanato"></span>
+                    <span class="csv-choice-label">Porcelanato</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="ceramico">
+                    <span class="csv-mat-swatch csv-mat-ceramico"></span>
+                    <span class="csv-choice-label">Cerámico</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="marmol">
+                    <span class="csv-mat-swatch csv-mat-marmol"></span>
+                    <span class="csv-choice-label">Mármol / Granito</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="madera">
+                    <span class="csv-mat-swatch csv-mat-madera"></span>
+                    <span class="csv-choice-label">Madera / Duela</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="antiderrapante">
+                    <span class="csv-mat-swatch csv-mat-antiderrapante"></span>
+                    <span class="csv-choice-label">Antiderrapante</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="piedra">
+                    <span class="csv-mat-swatch csv-mat-piedra"></span>
+                    <span class="csv-choice-label">Piedra natural</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="cemento">
+                    <span class="csv-mat-swatch csv-mat-cemento"></span>
+                    <span class="csv-choice-label">Cemento pulido</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-mat-card" data-floor-material="vinilico">
+                    <span class="csv-mat-swatch csv-mat-vinilico"></span>
+                    <span class="csv-choice-label">Vinílico / LVT</span>
+                  </button>
+                </div>
               </div>
 
               <div class="csv-tile-upload-row">
                 <label class="csv-btn csv-btn-dark csv-btn-md csv-file-label csv-tile-btn">
                   <input id="csv-input-tile" type="file" accept="image/*" class="csv-sr-only" />
-                  <span>📷 Subir mi loseta</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span>Subir mi loseta</span>
                 </label>
                 <div id="csv-tile-preview-wrap" class="csv-tile-preview-wrap csv-hidden">
                   <img id="csv-tile-preview" class="csv-tile-preview" alt="Tu loseta elegida" />
                   <button id="csv-tile-remove" type="button" class="csv-tile-remove" aria-label="Quitar loseta">✕</button>
                 </div>
+                <button type="button" class="csv-catalog-btn csv-catalog-inline" data-open-catalog="floors">
+                  <span class="csv-catalog-btn-left">✨ Pisos prefabricados</span>
+                  <span class="csv-catalog-badge" id="csv-floors-catalog-badge">+12</span>
+                </button>
               </div>
 
-              <button type="button" class="csv-more-link" data-more-target="csv-floor-more" aria-expanded="false">
-                Más opciones ▾
-              </button>
+              <div class="csv-field-block">
+                <span class="csv-field-label">Azulejo de pared (Baño / Cocina)</span>
+                <div class="csv-card-grid csv-grid-4" role="group" aria-label="Azulejo de pared">
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-tile="solo_piso">
+                    <span class="csv-choice-label">Solo piso</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-tile="azulejo_bano">
+                    <span class="csv-choice-label">Azulejo baño</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-tile="salpicadero_cocina">
+                    <span class="csv-choice-label">Salpicadero cocina</span>
+                  </button>
+                  <button type="button" class="csv-choice-card csv-art-card" data-wall-tile="mosaicos">
+                    <span class="csv-choice-label">Mosaicos decorativos</span>
+                  </button>
+                </div>
+                <button type="button" class="csv-catalog-btn" data-open-catalog="wallTiles">
+                  <span class="csv-catalog-btn-left">✨ Catálogo para baño y cocina</span>
+                  <span class="csv-catalog-badge" id="csv-walltiles-catalog-badge">Prefabricados</span>
+                </button>
+              </div>
 
-              <div id="csv-floor-more" class="csv-more-box csv-hidden">
+              <div class="csv-more-box">
                 <div class="csv-field-block">
-                  <span class="csv-field-label">Tamaño</span>
+                  <span class="csv-field-label">Tamaño de loseta (cm)</span>
                   <div class="csv-chip-row">
+                    <button type="button" class="csv-chip" data-floor-size="20x20">20×20</button>
                     <button type="button" class="csv-chip" data-floor-size="33x33">33×33</button>
                     <button type="button" class="csv-chip" data-floor-size="45x45">45×45</button>
                     <button type="button" class="csv-chip" data-floor-size="60x60">60×60</button>
                     <button type="button" class="csv-chip" data-floor-size="60x120">60×120</button>
                     <button type="button" class="csv-chip" data-floor-size="20x120_duela">20×120 duela</button>
+                    <button type="button" class="csv-chip" data-floor-size="80x80">80×80</button>
+                    <button type="button" class="csv-chip" data-floor-size="120x120">120×120</button>
                   </div>
                 </div>
                 <div class="csv-field-block">
-                  <span class="csv-field-label">Patrón</span>
+                  <span class="csv-field-label">Patrón de colocación</span>
                   <div class="csv-chip-row">
                     <button type="button" class="csv-chip" data-floor-pattern="recto">Recto</button>
                     <button type="button" class="csv-chip" data-floor-pattern="trabado">Trabado</button>
                     <button type="button" class="csv-chip" data-floor-pattern="espiga">Espiga</button>
+                    <button type="button" class="csv-chip" data-floor-pattern="diagonal">Diagonal</button>
+                    <button type="button" class="csv-chip" data-floor-pattern="hexagonal">Hexagonal</button>
                   </div>
                 </div>
                 <div class="csv-field-block">
-                  <span class="csv-field-label">Boquilla</span>
+                  <span class="csv-field-label">Boquilla / Junta</span>
                   <div class="csv-chip-row">
+                    <button type="button" class="csv-chip csv-chip-rectificado" data-floor-grout="sin_boquilla">✕ Sin boquilla (Rectificado)</button>
                     <button type="button" class="csv-chip" data-floor-grout="al_tono">Al tono</button>
                     <button type="button" class="csv-chip" data-floor-grout="blanca">Blanca</button>
                     <button type="button" class="csv-chip" data-floor-grout="gris_claro">Gris claro</button>
                     <button type="button" class="csv-chip" data-floor-grout="gris_oscuro">Gris oscuro</button>
                     <button type="button" class="csv-chip" data-floor-grout="negra">Negra</button>
+                    <button type="button" class="csv-chip" data-floor-grout="beige_arena">Beige / Arena</button>
                   </div>
+                  <button type="button" class="csv-catalog-btn" data-open-catalog="grouts">
+                    <span class="csv-catalog-btn-left">✨ Ver catálogo completo de boquillas</span>
+                    <span class="csv-catalog-badge" id="csv-grouts-catalog-badge">+10 tonos</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -291,7 +532,7 @@
       </div>
     </footer>
 
-    <!-- Pantalla de Resultado (en la misma vista) -->
+    <!-- Pantalla de Resultado -->
     <section id="csv-result-view" class="csv-result-view csv-hidden" aria-labelledby="csv-result-title">
       <div class="csv-result-header">
         <h2 id="csv-result-title" class="csv-step-title">Así se vería tu cuarto</h2>
@@ -306,26 +547,21 @@
         <div class="csv-compare-divider" aria-hidden="true">
           <div class="csv-compare-knob">⇄</div>
         </div>
-        <input
-          id="csv-compare-range"
-          class="csv-compare-range"
-          type="range"
-          min="0"
-          max="100"
-          value="50"
-          aria-label="Comparador Antes y Después"
-        />
+        <input id="csv-compare-range" class="csv-compare-range" type="range" min="0" max="100" value="50" aria-label="Comparador Antes y Después" />
       </div>
 
       <div class="csv-result-actions">
         <button id="csv-save-btn" type="button" class="csv-btn csv-btn-gold csv-btn-lg">
-          💾 Guardar foto
+          Guardar foto
         </button>
         <button id="csv-edit-again-btn" type="button" class="csv-btn csv-btn-cyan csv-btn-lg">
-          🎨 Cambiar colores / estilos
+          Cambiar colores / estilos
         </button>
         <button id="csv-new-photo-btn" type="button" class="csv-btn csv-btn-dark csv-btn-lg">
-          📷 Otra foto
+          Otra foto
+        </button>
+        <button id="csv-home-btn" type="button" class="csv-btn csv-btn-dark csv-btn-lg csv-btn-home">
+          ← Regresar al menú principal
         </button>
       </div>
 
@@ -335,6 +571,20 @@
         </button>
       </div>
     </section>
+
+    <!-- Modal Reutilizable de Catálogos -->
+    <div id="csv-catalog-modal" class="csv-overlay csv-hidden" role="dialog" aria-modal="true" aria-labelledby="csv-catalog-title">
+      <div class="csv-modal-card csv-catalog-card">
+        <div class="csv-modal-head">
+          <h2 id="csv-catalog-title" class="csv-modal-title">Catálogo de diseños</h2>
+          <button id="csv-close-catalog" type="button" class="csv-icon-btn" aria-label="Cerrar catálogo">✕</button>
+        </div>
+        <div class="csv-modal-body">
+          <p id="csv-catalog-subtitle" class="csv-help-text">Toca un diseño para aplicarlo a tu remodelación.</p>
+          <div id="csv-catalog-grid" class="csv-catalog-grid"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- Animación de carga amigable -->
     <div id="csv-loading-overlay" class="csv-overlay csv-hidden" role="status" aria-live="polite">
@@ -351,7 +601,7 @@
     <div id="csv-settings-modal" class="csv-overlay csv-hidden" role="dialog" aria-modal="true" aria-labelledby="csv-settings-title">
       <div class="csv-modal-card">
         <div class="csv-modal-head">
-          <h2 id="csv-settings-title" class="csv-modal-title">⚙️ Configurar IA gratuita</h2>
+          <h2 id="csv-settings-title" class="csv-modal-title">Configurar IA gratuita</h2>
           <button id="csv-close-settings" type="button" class="csv-icon-btn" aria-label="Cerrar">✕</button>
         </div>
 
@@ -371,13 +621,7 @@
           <div id="csv-cfg-cloudflare" class="csv-provider-panel">
             <label class="csv-input-group">
               <span class="csv-field-label">URL de tu Worker gratuito</span>
-              <input
-                id="csv-cf-url"
-                type="url"
-                class="csv-input"
-                placeholder="https://como-se-veria-ai.tu-usuario.workers.dev"
-                autocomplete="off"
-              />
+              <input id="csv-cf-url" type="url" class="csv-input" placeholder="https://como-se-veria-ai.tu-usuario.workers.dev" autocomplete="off" />
             </label>
             <p class="csv-help-text">
               Envía tu foto comprimida y el diseño al Worker gratuito usando <code>@cf/black-forest-labs/flux-2-klein-9b</code>.
@@ -395,33 +639,15 @@
             </label>
             <label class="csv-input-group">
               <span class="csv-field-label">URL del endpoint</span>
-              <input
-                id="csv-alt-url"
-                type="url"
-                class="csv-input"
-                placeholder="https://api.openai.com/v1/images/edits"
-                autocomplete="off"
-              />
+              <input id="csv-alt-url" type="url" class="csv-input" placeholder="https://api.openai.com/v1/images/edits" autocomplete="off" />
             </label>
             <label class="csv-input-group">
               <span class="csv-field-label">API Key (opcional)</span>
-              <input
-                id="csv-alt-key"
-                type="password"
-                class="csv-input"
-                placeholder="sk-..."
-                autocomplete="off"
-              />
+              <input id="csv-alt-key" type="password" class="csv-input" placeholder="sk-..." autocomplete="off" />
             </label>
             <label class="csv-input-group">
               <span class="csv-field-label">Nombre del modelo</span>
-              <input
-                id="csv-alt-model"
-                type="text"
-                class="csv-input"
-                placeholder="gpt-image-1 / flux / ..."
-                autocomplete="off"
-              />
+              <input id="csv-alt-model" type="text" class="csv-input" placeholder="gpt-image-1 / flux / ..." autocomplete="off" />
             </label>
           </div>
 
@@ -434,7 +660,7 @@
       </div>
     </div>
 
-    <!-- Modal de aviso amigable (cuota 429 / sin internet / sin URL) -->
+    <!-- Modal de aviso amigable -->
     <div id="csv-notice-modal" class="csv-overlay csv-hidden" role="alertdialog" aria-modal="true" aria-labelledby="csv-notice-title">
       <div class="csv-modal-card csv-notice-card">
         <div class="csv-modal-head">
@@ -445,10 +671,10 @@
           <p id="csv-notice-message" class="csv-notice-message"></p>
           <div class="csv-notice-actions">
             <button id="csv-notice-fallback-btn" type="button" class="csv-btn csv-btn-cyan csv-btn-lg csv-full-btn">
-              📋 Copiar prompt + descargar foto
+              Copiar prompt + descargar foto
             </button>
             <button id="csv-notice-settings-btn" type="button" class="csv-btn csv-btn-dark csv-btn-md csv-full-btn">
-              ⚙️ Abrir configuración de IA
+              Abrir configuración de IA
             </button>
           </div>
         </div>
