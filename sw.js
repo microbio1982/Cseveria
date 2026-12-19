@@ -1,4 +1,4 @@
-const CACHE_NAME = 'como-se-veria-v1';
+const CACHE_NAME = 'como-se-veria-v2';
 
 const APP_SHELL = [
   './',
@@ -34,8 +34,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-
-  // Nunca interceptar peticiones POST ni llamadas externas a APIs de IA
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
