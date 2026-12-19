@@ -1,4 +1,4 @@
-const CACHE_NAME = 'como-se-veria-v3';
+const CACHE_NAME = 'como-se-veria-v4';
 
 const APP_SHELL = [
   './',
