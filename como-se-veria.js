@@ -137,7 +137,11 @@
   // --- Estado global de la app ---
   const state = {
     photoDataUrl: null,
+    photoBase64: null,
+    photoWidth: 496,
+    photoHeight: 496,
     tileDataUrl: null,
+    tileBase64: null,
     resultDataUrl: null,
     activeCatalog: null,
     ceiling: {
@@ -470,7 +474,7 @@
     $('#csv-summary-text').textContent = summary;
   }
 
-  // --- Manejo de foto y compresión ligera ---
+  // --- Manejo de foto y compresión ligera (múltiplo de 8, máx 496px para FLUX.2 Klein 9B) ---
   function compressImage(file, maxSide = 496) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -478,14 +482,16 @@
         const img = new Image();
         img.onload = () => {
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const w = Math.max(64, Math.round(img.width * scale));
-          const h = Math.max(64, Math.round(img.height * scale));
+          const w = Math.max(64, Math.floor((img.width * scale) / 8) * 8);
+          const h = Math.max(64, Math.floor((img.height * scale) / 8) * 8);
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.86));
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+          resolve({ dataUrl, base64, width: w, height: h });
         };
         img.onerror = reject;
         img.src = reader.result;
@@ -495,16 +501,20 @@
     });
   }
 
-  function setPhoto(dataUrl) {
-    state.photoDataUrl = dataUrl;
-    const has = Boolean(dataUrl);
+  function setPhoto(photo) {
+    const has = Boolean(photo && photo.dataUrl);
+    state.photoDataUrl = has ? photo.dataUrl : null;
+    state.photoBase64 = has ? photo.base64 : null;
+    state.photoWidth = has ? photo.width : 496;
+    state.photoHeight = has ? photo.height : 496;
+
     $('#csv-photo-frame').classList.toggle('csv-has-photo', has);
     $('#csv-photo-empty').classList.toggle('csv-hidden', has);
     $('#csv-photo-preview').classList.toggle('csv-hidden', !has);
     $('#csv-photo-ready-badge').classList.toggle('csv-hidden', !has);
     $('#csv-photo-remove').classList.toggle('csv-hidden', !has);
     $('#csv-photo-status').textContent = has ? 'Foto cargada' : 'Elige o toma una foto';
-    if (has) $('#csv-photo-preview').src = dataUrl;
+    if (has) $('#csv-photo-preview').src = photo.dataUrl;
     else {
       $('#csv-photo-preview').removeAttribute('src');
       $('#csv-input-camera').value = '';
@@ -635,7 +645,7 @@
 
   // --- Llamada a Cloudflare Worker AI / Proveedor alternativo ---
   async function generateRemodel() {
-    if (!state.photoDataUrl) {
+    if (!state.photoBase64) {
       toast('Primero toma o elige una foto de tu cuarto.');
       return;
     }
@@ -649,6 +659,7 @@
     }
 
     const prompt = buildPrompt();
+    const negativePrompt = 'blurry, low quality, distorted furniture, moved doors, moved windows, text, watermark, logo, cartoon';
     const { provider, cfUrl, altUrl, altKey, altModel } = state.settings;
 
     if (provider === 'cloudflare' && !cfUrl) {
@@ -664,14 +675,20 @@
     try {
       let response;
       if (provider === 'cloudflare') {
+        const payload = {
+          imageBase64: state.photoBase64,
+          prompt,
+          negative_prompt: negativePrompt,
+          width: state.photoWidth,
+          height: state.photoHeight
+        };
+        if (state.floor.active && state.tileBase64) {
+          payload.tileBase64 = state.tileBase64;
+        }
         response = await fetch(cfUrl.replace(/\/$/, ''), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt,
-            image: state.photoDataUrl,
-            tileImage: state.tileDataUrl || undefined
-          })
+          body: JSON.stringify(payload)
         });
       } else {
         const headers = { 'Content-Type': 'application/json' };
@@ -687,7 +704,12 @@
         throw new Error('Se alcanzó el límite diario gratuito de imágenes. Intenta mañana o copia el prompt.');
       }
       if (!response.ok) {
-        throw new Error(`No se pudo generar la imagen (error ${response.status}).`);
+        let detail = '';
+        try {
+          const errData = await response.json();
+          detail = errData.error || errData.message || '';
+        } catch (_) {}
+        throw new Error(`No se pudo generar la imagen (error ${response.status})${detail ? `: ${detail}` : '.'}`);
       }
 
       const contentType = response.headers.get('content-type') || '';
@@ -697,7 +719,16 @@
         outUrl = URL.createObjectURL(blob);
       } else {
         const data = await response.json();
-        outUrl = data.image || data.result || (data.data && data.data[0] && (data.data[0].url || `data:image/png;base64,${data.data[0].b64_json}`));
+        const rawImg = data.imageBase64
+          || data.image
+          || data.result
+          || (data.data && data.data[0] && (data.data[0].url || data.data[0].b64_json))
+          || '';
+        if (rawImg) {
+          outUrl = (rawImg.startsWith('http') || rawImg.startsWith('data:') || rawImg.startsWith('blob:'))
+            ? rawImg
+            : `data:image/png;base64,${rawImg}`;
+        }
       }
 
       if (!outUrl) throw new Error('La respuesta no incluyó ninguna imagen generada.');
@@ -748,14 +779,16 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const compressed = await compressImage(file, 320);
-      state.tileDataUrl = compressed;
+      state.tileDataUrl = compressed.dataUrl;
+      state.tileBase64 = compressed.base64;
       state.floor.active = true;
-      $('#csv-tile-preview').src = compressed;
+      $('#csv-tile-preview').src = compressed.dataUrl;
       $('#csv-tile-preview-wrap').classList.remove('csv-hidden');
       syncUI();
     });
     $('#csv-tile-remove').addEventListener('click', () => {
       state.tileDataUrl = null;
+      state.tileBase64 = null;
       $('#csv-input-tile').value = '';
       $('#csv-tile-preview-wrap').classList.add('csv-hidden');
     });
